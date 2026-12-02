@@ -41,8 +41,8 @@
     <section id="cooperative" class="coop-block">
       <h2>Cooperative</h2>
       <div class="coop-cards soon">
-        <div><b>🤝 Group buying</b><span>Order yarn and dyes together at a better price.</span><em>Coming with F11</em></div>
-        <div><b>📈 Price tracker</b><span>Watch yarn and dye prices and catch drops.</span><em>Coming with F13</em></div>
+        <a th:href="@{/group-buys}"><b>🤝 Group buying</b><span th:text="${openGroupBuys} + ' open · ' + ${suggestionCount} + ' suggested'">open</span></a>
+        <a th:href="@{/price-tracker}"><b>📈 Price tracker</b><span th:text="${priceDropCount} + ' recent price drops'">drops</span></a>
         <div><b>📒 Revenue ledger</b><span>A clear record of income and shares.</span><em>Coming with F14</em></div>
         <div><b>🏦 Micro-loans</b><span>Apply and track repayments.</span><em>Coming with F12</em></div>
       </div>

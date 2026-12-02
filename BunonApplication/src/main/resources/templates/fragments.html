@@ -48,9 +48,16 @@
         <li><a th:href="@{/disputes}">My Complaints</a></li>
       </th:block>
 
-      <th:block sec:authorize="hasAnyRole('WEAVER','COOPERATIVE_MEMBER')">
+      <th:block sec:authorize="hasRole('WEAVER')">
         <li><a th:href="@{/dashboard}">Dashboard</a></li>
         <li><a th:href="@{/shop}">My Shop</a></li>
+      </th:block>
+
+      <th:block sec:authorize="hasRole('COOPERATIVE_MEMBER')">
+        <li><a th:href="@{/dashboard}">Dashboard</a></li>
+        <li><a th:href="@{/shop}">My Shop</a></li>
+        <li><a th:href="@{/group-buys}">Group Buying</a></li>
+        <li><a th:href="@{/price-tracker}">Price Tracker</a></li>
       </th:block>
 
       <th:block sec:authorize="hasRole('ADMIN')">
@@ -103,6 +110,11 @@
     <a th:href="@{/price}" th:classappend="${active == 'price'} ? 'active'">💰 Pricing</a>
     <a th:href="@{/availability}" th:classappend="${active == 'availability'} ? 'active'">📦 Stock &amp; Pre-orders</a>
     <a th:href="@{/passport}" th:classappend="${active == 'passport'} ? 'active'">🔖 QR Passports</a>
+    <th:block sec:authorize="hasRole('COOPERATIVE_MEMBER')">
+      <span class="side-label">Cooperative</span>
+      <a th:href="@{/group-buys}" th:classappend="${active == 'groupbuys'} ? 'active'">🤝 Group Buying</a>
+      <a th:href="@{/price-tracker}" th:classappend="${active == 'pricetracker'} ? 'active'">📈 Price Tracker</a>
+    </th:block>
     <span class="side-label">Account</span>
     <a th:href="@{/verification}" th:classappend="${active == 'verification'} ? 'active'">✅ Verification</a>
     <a th:href="@{/account}">⚙ My Account</a>

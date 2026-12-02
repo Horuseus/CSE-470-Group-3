@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Price Tracker')}"></head>
+<body>
+<div th:replace="~{fragments :: header}"></div>
+
+<div class="container workspace">
+  <aside th:replace="~{fragments :: weaverSidebar('pricetracker')}"></aside>
+<main class="workspace-main">
+  <p class="eyebrow">Cooperative</p>
+  <h1 class="page-title">Raw material price tracker</h1>
+  <p class="lead">Record what yarn and dyes cost, compare with earlier prices, and start a group buy when a price drops.</p>
+  <div th:replace="~{fragments :: flash}"></div>
+
+  <div class="stats">
+    <div class="stat"><span>Materials tracked</span><b th:text="${#lists.size(materials)}">0</b></div>
+    <div class="stat stat-accent"><span>Recent price drops</span><b th:text="${dropCount}">0</b></div>
+    <div class="stat"><span>Open group buys</span><b th:text="${openGroupBuys}">0</b></div>
+  </div>
+
+  <div class="grid-2" style="margin-top:24px">
+    <section class="panel">
+      <h3>Record a price</h3>
+      <p th:if="${#lists.isEmpty(materials)}" class="lead">Add a material first.</p>
+      <form th:unless="${#lists.isEmpty(materials)}" method="post" th:action="@{/price-tracker/prices}">
+        <label for="materialId">Material</label>
+        <select id="materialId" name="materialId" required>
+          <option th:each="m : ${materials}" th:value="${m.id}" th:text="${m.name} + ' (per ' + ${m.unit} + ')'"
+                  th:selected="${m.id == selectedId}">Cotton yarn</option>
+        </select>
+        <label for="pricePerUnit">Price per unit (Taka)</label>
+        <input id="pricePerUnit" type="number" name="pricePerUnit" min="0.01" step="0.01" required>
+        <label for="supplier">Supplier (optional)</label>
+        <input id="supplier" name="supplier" maxlength="80" placeholder="Shop or dealer name">
+        <label for="recordedOn">Date seen</label>
+        <input id="recordedOn" type="date" name="recordedOn" th:value="${today}" th:attr="max=${today}" required>
+        <p><button class="btn btn-accent">Save price</button></p>
+      </form>
+    </section>
+
+    <section class="panel">
+      <h3>Add a material</h3>
+      <form method="post" th:action="@{/price-tracker/materials}">
+        <label for="name">Name</label>
+        <input id="name" name="name" maxlength="60" placeholder="Cotton yarn 60s, Madder red dye..." required>
+        <div class="row">
+          <div>
+            <label for="category">Type</label>
+            <select id="category" name="category">
+              <option th:each="c : ${categories}" th:value="${c.key}" th:text="${c.value}">Yarn</option>
+            </select>
+          </div>
+          <div>
+            <label for="unit">Unit</label>
+            <input id="unit" name="unit" maxlength="20" value="kg" required>
+          </div>
+        </div>
+        <p><button class="btn">Add material</button></p>
+      </form>
+    </section>
+  </div>
+
+  <div class="section-head"><h2>Prices at a glance</h2></div>
+  <p th:if="${#lists.isEmpty(trends)}" class="lead">No materials yet. Add your first material above.</p>
+  <table class="list" th:unless="${#lists.isEmpty(trends)}">
+    <tr><th>Material</th><th>Latest price</th><th>Vs recent average</th><th>Lowest</th><th>Highest</th><th>Status</th><th></th></tr>
+    <tr th:each="t : ${trends}">
+      <td><b th:text="${t.material().name}">Cotton yarn</b><br><span class="muted small" th:text="${t.material().categoryLabel}">Yarn</span></td>
+      <td th:text="${t.latest() != null} ? ${t.latest().label} : '-'">-</td>
+      <td th:text="${t.changeLabel()}">-</td>
+      <td th:text="${t.latest() != null} ? ${t.lowestLabel()} : '-'">-</td>
+      <td th:text="${t.latest() != null} ? ${t.highestLabel()} : '-'">-</td>
+      <td><span class="badge" th:text="${t.stateLabel()}"
+                th:classappend="${t.state() == 'DROP'} ? 'b-stock' : (${t.state() == 'UP'} ? 'b-pre' : 'b-out')">Steady</span></td>
+      <td><a th:href="@{/price-tracker(materialId=${t.material().id})}">View</a></td>
+    </tr>
+  </table>
+
+  <section class="panel" th:if="${selected != null}" style="margin-top:24px">
+    <h3 th:text="${selected.name} + ' · price history'">Cotton yarn 40s · price history</h3>
+
+    <div class="flash ok" th:if="${suggest}">
+      The price is <b th:text="${trend.changeLabel()}">-8.4%</b> against the recent average. A group buy now could lock in the lower price.
+      <a class="link-strong" th:href="@{/group-buys(materialId=${selected.id})} + '#start'">Start a group buy</a>
+    </div>
+    <div class="flash ok" th:if="${hasActive}">
+      There is an open group buy for this material.
+      <a class="link-strong" th:href="@{/group-buys}">See it and pledge</a>
+    </div>
+
+    <div class="grid-2">
+      <div>
+        <table class="kv" th:if="${trend.latest() != null}">
+          <tr><th>Latest price</th><td th:text="${trend.latest().label}">৳ 0</td></tr>
+          <tr><th>Recorded on</th><td th:text="${#temporals.format(trend.latest().recordedOn, 'dd MMM yyyy')}">date</td></tr>
+          <tr th:if="${trend.previous() != null}"><th>Previous price</th><td th:text="${trend.previous().label}">৳ 0</td></tr>
+          <tr th:if="${trend.records() > 1}"><th>Recent average</th><td th:text="${trend.averageLabel()}">৳ 0</td></tr>
+          <tr th:if="${trend.records() > 1}"><th>Change</th><td th:text="${trend.changeLabel()}">0%</td></tr>
+          <tr><th>Lowest / highest</th><td th:text="${trend.lowestLabel()} + ' / ' + ${trend.highestLabel()}">range</td></tr>
+        </table>
+        <p th:if="${trend.latest() == null}" class="lead">No prices recorded for this material yet. Use the form above.</p>
+      </div>
+      <div th:if="${not #lists.isEmpty(bars)}">
+        <div class="spark">
+          <div class="spark-col" th:each="b : ${bars}">
+            <div class="spark-wrap">
+              <div class="spark-bar" th:classappend="${b.latest()} ? 'latest'" th:style="'height:' + ${b.height()} + '%'">
+                <span th:text="${b.value()}">556</span>
+              </div>
+            </div>
+            <span class="spark-label" th:text="${b.label()}">01 Jan</span>
+          </div>
+        </div>
+        <p class="muted small">Latest prices, oldest on the left. Bars are scaled between the lowest and highest price shown.</p>
+      </div>
+    </div>
+
+    <table class="list" th:if="${not #lists.isEmpty(history)}">
+      <tr><th>Date</th><th>Price</th><th>Supplier</th><th>Recorded by</th><th></th></tr>
+      <tr th:each="p : ${history}">
+        <td th:text="${#temporals.format(p.recordedOn, 'dd MMM yyyy')}">date</td>
+        <td th:text="${p.label}">৳ 0</td>
+        <td th:text="${#strings.isEmpty(p.supplier)} ? '-' : ${p.supplier}">supplier</td>
+        <td th:text="${p.recordedBy != null} ? ${p.recordedBy.name} : '-'">member</td>
+        <td>
+          <form th:if="${p.recordedBy != null and p.recordedBy.id == myId}" method="post"
+                th:action="@{/price-tracker/prices/{id}/delete(id=${p.id})}">
+            <button class="btn btn-danger btn-small">Remove</button>
+          </form>
+        </td>
+      </tr>
+    </table>
+  </section>
+</main>
+</div>
+
+<div th:replace="~{fragments :: footer}"></div>
+</body>
+</html>

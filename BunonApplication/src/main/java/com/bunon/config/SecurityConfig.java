@@ -25,26 +25,28 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
-            .authorizeHttpRequests(rules -> rules
-                // 1. Anyone, even without logging in: shop, passports (customers scan QR codes), login, signup
-                .requestMatchers("/", "/shop", "/error", "/css/**", "/uploads/**", "/login", "/signup").permitAll()
-                .requestMatchers("/passport", "/passport/*", "/passport/*/qr.png").permitAll()
-                // 2. Weaver tools: only weavers and cooperative members
-                .requestMatchers("/passport/*/entries", "/looms/**", "/jobs/**", "/designs/**",
-                                 "/price/**", "/availability/**", "/verification/**").hasAnyRole("WEAVER", "COOPERATIVE_MEMBER")
-                // 3. Customer tools: only customers 
-                .requestMatchers("/disputes/**").hasRole("CUSTOMER")
-                // 4. Administrator pages (verification queue, seals, disputes, users)
-                .requestMatchers("/admin/**").hasRole("ADMIN")
-                // 5. Everything else (like /dashboard): any logged-in user
-                .anyRequest().authenticated())
-            .formLogin(form -> form
-                .loginPage("/login")                 // our own login page instead of Spring's plain one
-                .defaultSuccessUrl("/dashboard")
-                .permitAll())
-            .logout(logout -> logout
-                .logoutSuccessUrl("/login?logout")
-                .permitAll());
+                .authorizeHttpRequests(rules -> rules
+                        // 1. Anyone, even without logging in: shop, passports (customers scan QR codes), login, signup
+                        .requestMatchers("/", "/shop", "/error", "/css/**", "/uploads/**", "/login", "/signup").permitAll()
+                        .requestMatchers("/passport", "/passport/*", "/passport/*/qr.png").permitAll()
+                        // 2. Weaver tools: only weavers and cooperative members
+                        .requestMatchers("/passport/*/entries", "/looms/**", "/jobs/**", "/designs/**",
+                                "/price/**", "/availability/**", "/verification/**").hasAnyRole("WEAVER", "COOPERATIVE_MEMBER")
+                        // Cooperative tools: only cooperative members (group buying and the material price tracker)
+                        .requestMatchers("/group-buys/**", "/price-tracker/**").hasRole("COOPERATIVE_MEMBER")
+                        // 3. Customer tools: only customers
+                        .requestMatchers("/disputes/**").hasRole("CUSTOMER")
+                        // 4. Administrator pages (verification queue, seals, disputes, users)
+                        .requestMatchers("/admin/**").hasRole("ADMIN")
+                        // 5. Everything else (like /dashboard): any logged-in user
+                        .anyRequest().authenticated())
+                .formLogin(form -> form
+                        .loginPage("/login")                 // our own login page instead of Spring's plain one
+                        .defaultSuccessUrl("/dashboard")
+                        .permitAll())
+                .logout(logout -> logout
+                        .logoutSuccessUrl("/login?logout")
+                        .permitAll());
         return http.build();
     }
 }

@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Group Buying')}"></head>
+<body>
+<div th:replace="~{fragments :: header}"></div>
+
+<div class="container workspace">
+  <aside th:replace="~{fragments :: weaverSidebar('groupbuys')}"></aside>
+<main class="workspace-main">
+  <p class="eyebrow">Cooperative</p>
+  <h1 class="page-title">Raw material group buying</h1>
+  <p class="lead">Buy yarn and dyes together. One member starts a group buy, others pledge how much they need, and the order is placed once the target is reached.</p>
+  <div th:replace="~{fragments :: flash}"></div>
+
+  <section class="panel" th:if="${not #lists.isEmpty(suggestions)}">
+    <h3>💡 Suggested by the price tracker</h3>
+    <p class="muted small">These prices dropped recently and nobody has started a group buy yet.</p>
+    <ul class="jobs">
+      <li th:each="s : ${suggestions}">
+        <span><b th:text="${s.material().name}">Cotton yarn</b>
+          <span th:text="' is now ' + ${s.latest().label} + ' (' + ${s.changeLabel()} + ' against the recent average)'">is now</span></span>
+        <a class="btn btn-small btn-accent" th:href="@{/group-buys(materialId=${s.material().id})} + '#start'">Start a group buy</a>
+      </li>
+    </ul>
+  </section>
+
+  <section class="panel" id="start">
+    <h3>Start a group buy</h3>
+    <p th:if="${#lists.isEmpty(materials)}" class="lead">
+      There are no materials yet. Add one in the <a class="link-strong" th:href="@{/price-tracker}">Price tracker</a> first.
+    </p>
+    <form th:unless="${#lists.isEmpty(materials)}" method="post" th:action="@{/group-buys}">
+      <div class="row">
+        <div style="flex:2">
+          <label for="gbMaterial">Material</label>
+          <select id="gbMaterial" name="materialId" required>
+            <option th:each="m : ${materials}" th:value="${m.id}" th:text="${m.name} + ' (per ' + ${m.unit} + ')'"
+                    th:selected="${m.id == prefillMaterialId}">Cotton yarn</option>
+          </select>
+        </div>
+        <div>
+          <label for="gbTarget">Target quantity</label>
+          <input id="gbTarget" type="number" name="targetQuantity" min="0.1" step="0.1" required>
+        </div>
+        <div>
+          <label for="gbPrice">Group price per unit (Taka)</label>
+          <input id="gbPrice" type="number" name="groupPrice" min="0.01" step="0.01" th:value="${prefillPrice}" required>
+        </div>
+      </div>
+      <div class="row">
+        <div style="flex:2">
+          <label for="gbSupplier">Supplier (optional)</label>
+          <input id="gbSupplier" name="supplier" maxlength="80" placeholder="Who will you buy from?">
+        </div>
+        <div>
+          <label for="gbDeadline">Pledge deadline</label>
+          <input id="gbDeadline" type="date" name="deadline" th:value="${defaultDeadline}" th:attr="min=${today}" required>
+        </div>
+      </div>
+      <label for="gbNote">Note for members (optional)</label>
+      <textarea id="gbNote" name="note" rows="2" maxlength="500" placeholder="Pack size, delivery, payment..."></textarea>
+      <p><button class="btn">Start group buy</button></p>
+    </form>
+  </section>
+
+  <div class="section-head"><h2>Open group buys</h2></div>
+  <p th:if="${#lists.isEmpty(openRows)}" class="lead">No open group buys right now. Start one above.</p>
+
+  <section class="panel" th:each="row : ${openRows}" th:with="r=${row.request()}">
+    <h3>
+      <span th:text="${r.material.name}">Cotton yarn</span>
+      <span class="badge" th:text="${r.statusLabel}" th:classappend="${r.acceptingPledges} ? 'b-stock' : 'b-out'">Open</span>
+    </h3>
+    <p class="muted small">
+      Organised by <span th:text="${r.organizer.name}">Karim</span>
+      · pledge by <span th:text="${#temporals.format(r.deadline, 'dd MMM yyyy')}">01 Jan 2027</span>
+      <span th:if="${not #strings.isEmpty(r.supplier)}" th:text="'· supplier ' + ${r.supplier}">supplier</span>
+    </p>
+    <p th:if="${not #strings.isEmpty(r.note)}" th:text="${r.note}">note</p>
+
+    <table class="kv">
+      <tr>
+        <th>Group price</th>
+        <td><span th:text="${r.groupPriceLabel}">৳ 0 / kg</span>
+            <span class="badge b-stock" th:if="${row.savingLabel() != null}" th:text="${row.savingLabel()}">Saves</span></td>
+      </tr>
+      <tr><th>Target</th><td th:text="${r.targetLabel}">50 kg</td></tr>
+    </table>
+
+    <div class="bar"><span class="seg s-mat" th:style="'width:' + ${r.progressPercent} + '%'"></span></div>
+    <p><b th:text="${r.pledgedLabel}">12 kg</b> pledged of <b th:text="${r.targetLabel}">50 kg</b>
+       by <span th:text="${r.memberCount}">1</span> member(s)
+       <span class="badge b-stock" th:if="${r.targetReached}">Target reached</span></p>
+
+    <div class="flash ok" th:if="${row.mine() != null}"
+         th:text="'Your pledge: ' + ${row.mine().quantityLabel} + ' (' + ${row.mine().costLabel} + ')'">Your pledge</div>
+
+    <div class="row" th:if="${r.acceptingPledges}">
+      <form method="post" class="row" style="flex:3" th:action="@{/group-buys/{id}/pledge(id=${r.id})}">
+        <div>
+          <label th:text="'Your quantity (' + ${r.material.unit} + ')'">Your quantity</label>
+          <input type="number" name="quantity" min="0.1" step="0.1" th:value="${row.mine()?.quantity}" required>
+        </div>
+        <div class="shrink"><button class="btn" th:text="${row.mine() != null} ? 'Update pledge' : 'Pledge'">Pledge</button></div>
+      </form>
+      <form th:if="${row.mine() != null}" method="post" class="shrink" th:action="@{/group-buys/{id}/withdraw(id=${r.id})}">
+        <button class="btn btn-outline btn-small">Withdraw pledge</button>
+      </form>
+    </div>
+    <p class="muted small" th:unless="${r.acceptingPledges}">The deadline has passed, so new pledges are closed.</p>
+
+    <div class="row" th:if="${row.organizer()}" style="margin-top:14px">
+      <form method="post" class="shrink" th:action="@{/group-buys/{id}/order(id=${r.id})}">
+        <button class="btn btn-accent" th:disabled="${not r.targetReached}">Place order</button>
+      </form>
+      <form method="post" class="shrink" th:action="@{/group-buys/{id}/cancel(id=${r.id})}">
+        <button class="btn btn-danger btn-small">Cancel group buy</button>
+      </form>
+      <span class="muted small" th:unless="${r.targetReached}" th:text="${r.remainingLabel} + ' still needed before you can place the order.'">needed</span>
+    </div>
+
+    <details th:if="${not #lists.isEmpty(r.pledges)}" style="margin-top:14px">
+      <summary>Who pledged</summary>
+      <table class="list">
+        <tr><th>Member</th><th>Quantity</th><th>Cost at group price</th></tr>
+        <tr th:each="p : ${r.pledges}">
+          <td th:text="${p.member.name}">Member</td>
+          <td th:text="${p.quantityLabel}">12 kg</td>
+          <td th:text="${p.costLabel}">৳ 0</td>
+        </tr>
+      </table>
+    </details>
+  </section>
+
+  <div class="section-head" th:if="${not #lists.isEmpty(pastRows)}"><h2>Past group buys</h2></div>
+  <table class="list" th:if="${not #lists.isEmpty(pastRows)}">
+    <tr><th>Material</th><th>Organised by</th><th>Pledged</th><th>Group price</th><th>Status</th><th>Date</th></tr>
+    <tr th:each="row : ${pastRows}" th:with="r=${row.request()}">
+      <td th:text="${r.material.name}">Cotton yarn</td>
+      <td th:text="${r.organizer.name}">Karim</td>
+      <td th:text="${r.pledgedLabel} + ' of ' + ${r.targetLabel}">12 kg of 50 kg</td>
+      <td th:text="${r.groupPriceLabel}">৳ 0 / kg</td>
+      <td><span class="badge" th:text="${r.statusLabel}" th:classappend="${r.status == 'ORDERED'} ? 'b-stock' : 'b-out'">Order placed</span></td>
+      <td th:text="${r.orderedOn != null} ? ${#temporals.format(r.orderedOn, 'dd MMM yyyy')} : ${#temporals.format(r.deadline, 'dd MMM yyyy')}">date</td>
+    </tr>
+  </table>
+</main>
+</div>
+
+<div th:replace="~{fragments :: footer}"></div>
+</body>
+</html>

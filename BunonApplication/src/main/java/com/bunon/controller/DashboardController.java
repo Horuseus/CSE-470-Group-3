@@ -1,17 +1,20 @@
 package com.bunon.controller;
 
+import com.bunon.model.GroupBuyRequest;
 import com.bunon.model.Loom;
 import com.bunon.model.Role;
 import com.bunon.model.User;
 import com.bunon.model.Weaver;
 import com.bunon.repository.*;
 import com.bunon.service.LoomScheduleService;
+import com.bunon.service.PriceTrackerService;
 import org.springframework.data.domain.Sort;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 
+import java.time.LocalDate;
 import java.util.List;
 
 /**
@@ -29,13 +32,17 @@ public class DashboardController {
     private final LoomScheduleService scheduleService;
     private final VerificationApplicationRepository verificationRepository;   // NEW (F16)
     private final DisputeRepository disputeRepository;                        // NEW (F20)
+    private final GroupBuyRequestRepository groupBuyRepository;
+    private final PriceTrackerService trackerService;
 
     public DashboardController(UserRepository userRepository, WeaverRepository weaverRepository,
                                ProductRepository productRepository, LoomRepository loomRepository,
                                DesignRepository designRepository,
                                LoomScheduleService scheduleService,
                                VerificationApplicationRepository verificationRepository,
-                               DisputeRepository disputeRepository) {
+                               DisputeRepository disputeRepository,
+                               GroupBuyRequestRepository groupBuyRepository,
+                               PriceTrackerService trackerService) {
         this.userRepository = userRepository;
         this.weaverRepository = weaverRepository;
         this.productRepository = productRepository;
@@ -44,6 +51,8 @@ public class DashboardController {
         this.scheduleService = scheduleService;
         this.verificationRepository = verificationRepository;
         this.disputeRepository = disputeRepository;
+        this.groupBuyRepository = groupBuyRepository;
+        this.trackerService = trackerService;
     }
 
     @GetMapping("/dashboard")
@@ -56,6 +65,10 @@ public class DashboardController {
             return "dashboard-weaver";
         } else if (user.getRole() == Role.COOPERATIVE_MEMBER) {
             addWeaverNumbers(user, model);
+            model.addAttribute("openGroupBuys", groupBuyRepository.countByStatusAndDeadlineGreaterThanEqual(
+                    GroupBuyRequest.OPEN, LocalDate.now()));
+            model.addAttribute("suggestionCount", trackerService.suggestions().size());
+            model.addAttribute("priceDropCount", trackerService.drops().size());
             return "dashboard-coop";
         } else if (user.getRole() == Role.CUSTOMER) {
             model.addAttribute("latest", productRepository.findAll(Sort.by(Sort.Direction.DESC, "id")).stream().limit(8).toList());
