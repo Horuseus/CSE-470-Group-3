@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('My complaints')}"></head>
+<body>
+<div th:replace="~{fragments :: header}"></div>
+
+<main class="container narrow">
+  <p><a class="link-strong" th:href="@{/dashboard}">← Back to my dashboard</a></p>
+  <h1 class="page-title">My complaints</h1>
+  <div th:replace="~{fragments :: flash}"></div>
+
+  <section class="panel">
+    <h3>File a complaint</h3>
+    <form method="post" th:action="@{/disputes}">
+      <div class="row">
+        <div><label for="category">What is it about?</label>
+          <select id="category" name="category" required>
+            <option th:each="c : ${categories}" th:value="${c.key}" th:text="${c.value}">Quality problem</option>
+          </select></div>
+        <div><label for="subOrderId">Order number (optional)</label>
+          <input id="subOrderId" type="number" name="subOrderId" min="1"></div>
+      </div>
+      <label for="description">Describe the problem</label>
+      <textarea id="description" name="description" rows="4" minlength="20" maxlength="1000" required></textarea>
+      <p><button class="btn">Send complaint</button></p>
+    </form>
+  </section>
+
+  <p th:if="${#lists.isEmpty(disputes)}" class="lead">You have not filed any complaints.</p>
+  <section class="panel" th:each="d : ${disputes}">
+    <h3><span th:text="${d.categoryLabel}">Category</span>
+      <span class="badge" th:text="${d.statusLabel}" th:classappend="${d.status == 'RESOLVED'} ? 'b-stock' : 'b-pre'">Open</span></h3>
+    <p class="muted small" th:text="'Filed ' + ${#temporals.format(d.filedOn, 'dd MMM yyyy')} + (${d.subOrder != null} ? ' · Order #' + ${d.subOrder.id} : '')">Filed</p>
+    <p th:text="${d.description}">description</p>
+    <div th:if="${d.resolution != null}" class="flash ok">
+      <b th:text="${d.resolution.decisionLabel}">Decision</b>
+      <div th:text="${d.resolution.notes}">notes</div>
+    </div>
+  </section>
+</main>
+
+<div th:replace="~{fragments :: footer}"></div>
+</body>
+</html>

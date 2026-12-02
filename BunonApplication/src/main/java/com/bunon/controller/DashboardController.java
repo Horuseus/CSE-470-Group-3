@@ -27,17 +27,23 @@ public class DashboardController {
     private final LoomRepository loomRepository;
     private final DesignRepository designRepository;
     private final LoomScheduleService scheduleService;
+    private final VerificationApplicationRepository verificationRepository;   // NEW (F16)
+    private final DisputeRepository disputeRepository;                        // NEW (F20)
 
     public DashboardController(UserRepository userRepository, WeaverRepository weaverRepository,
                                ProductRepository productRepository, LoomRepository loomRepository,
                                DesignRepository designRepository,
-                               LoomScheduleService scheduleService) {
+                               LoomScheduleService scheduleService,
+                               VerificationApplicationRepository verificationRepository,
+                               DisputeRepository disputeRepository) {
         this.userRepository = userRepository;
         this.weaverRepository = weaverRepository;
         this.productRepository = productRepository;
         this.loomRepository = loomRepository;
         this.designRepository = designRepository;
         this.scheduleService = scheduleService;
+        this.verificationRepository = verificationRepository;
+        this.disputeRepository = disputeRepository;
     }
 
     @GetMapping("/dashboard")
@@ -79,6 +85,7 @@ public class DashboardController {
         model.addAttribute("loomCount", looms.size());
         model.addAttribute("pendingHours", pendingHours);
         model.addAttribute("designCount", designRepository.findByWeaverIdOrderByRegisteredOnDesc(weaver.getId()).size());
+        model.addAttribute("verificationStatus", weaver.getVerificationStatus());            // NEW (F16)
     }
 
     private void addAdminNumbers(Model model) {
@@ -90,5 +97,7 @@ public class DashboardController {
         model.addAttribute("loomCount", loomRepository.count());
         model.addAttribute("designCount", designRepository.count());
         model.addAttribute("recentUsers", userRepository.findAll(Sort.by(Sort.Direction.DESC, "id")).stream().limit(6).toList());
+        model.addAttribute("pendingVerifications", verificationRepository.countByStatus("PENDING"));   // NEW (F16)
+        model.addAttribute("openDisputes", disputeRepository.countByStatusNot("RESOLVED"));            // NEW (F20)
     }
 }

@@ -11,7 +11,7 @@
       <p class="lead">Choose who you are. Administrator accounts are created by Bunon staff.</p>
       <div th:replace="~{fragments :: flash}"></div>
 
-      <form method="post" th:action="@{/signup}">
+      <form method="post" enctype="multipart/form-data" th:action="@{/signup}">
         <!-- Three big radio cards. The page script below shows the right extra fields for the chosen one. -->
         <div class="roles">
           <label class="role-card">
@@ -46,6 +46,15 @@
           <div><label for="district">District</label><input id="district" name="district" th:value="${district}" placeholder="e.g. Tangail"></div>
           <div><label for="specialization">What do you weave?</label><input id="specialization" name="specialization" th:value="${specialization}" placeholder="e.g. Jamdani, khadi"></div>
         </div>
+
+        <!-- NEW (F16): NID details, only for weavers and cooperative members -->
+        <div id="nidFields" class="row">
+          <div><label for="nidNumber">NID number</label>
+            <input id="nidNumber" name="nidNumber" th:value="${nidNumber}" pattern="[0-9]{10}|[0-9]{13}|[0-9]{17}" title="10, 13 or 17 digits" placeholder="e.g. 1990123456789"></div>
+          <div><label for="nidImage">Photo of your NID card</label>
+            <input id="nidImage" type="file" name="nidImage" accept="image/png,image/jpeg,image/gif"></div>
+        </div>
+
         <div id="customerFields" hidden>
           <label for="deliveryAddress">Delivery address</label>
           <input id="deliveryAddress" name="deliveryAddress" th:value="${deliveryAddress}">
@@ -59,11 +68,14 @@
 </main>
 
 <script>
-  // Show "district / what do you weave" for weavers, "delivery address" for customers.
+  // Show "district / what do you weave / NID" for weavers, "delivery address" for customers.
   var radios = document.querySelectorAll('input[name="role"]');
   var weaverBox = document.getElementById('weaverFields');
   var customerBox = document.getElementById('customerFields');
   var district = document.getElementById('district');
+  var nidBox = document.getElementById('nidFields');
+  var nidNumber = document.getElementById('nidNumber');
+  var nidImage = document.getElementById('nidImage');
 
   function refresh() {
     var role = document.querySelector('input[name="role"]:checked').value;
@@ -71,6 +83,9 @@
     weaverBox.hidden = isCustomer;
     customerBox.hidden = !isCustomer;
     district.required = !isCustomer;        // weavers must give a district
+    nidBox.hidden = isCustomer;
+    nidNumber.required = !isCustomer;       // weavers must give their NID and a photo
+    nidImage.required = !isCustomer;
   }
   radios.forEach(function (r) { r.addEventListener('change', refresh); });
   refresh();

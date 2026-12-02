@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Dispute')}"></head>
+<body>
+<div th:replace="~{fragments :: header}"></div>
+
+<main class="container narrow">
+  <p><a class="link-strong" th:href="@{/admin/disputes}">← Back to disputes</a></p>
+  <h1 class="page-title" th:text="'Dispute #' + ${dispute.id}">Dispute</h1>
+  <div th:replace="~{fragments :: flash}"></div>
+
+  <section class="panel">
+    <h3><span th:text="${dispute.categoryLabel}">Category</span>
+      <span class="badge" th:text="${dispute.statusLabel}" th:classappend="${dispute.status == 'RESOLVED'} ? 'b-stock' : 'b-pre'">Open</span></h3>
+    <table class="list">
+      <tr><th>Customer</th><td th:text="${dispute.customer.name} + ' · ' + ${dispute.customer.email}">customer</td></tr>
+      <tr><th>Order</th><td th:text="${dispute.subOrder != null} ? '#' + ${dispute.subOrder.id} + ' ' + ${dispute.subOrder.title} : 'Not linked to an order'">order</td></tr>
+      <tr><th>Filed</th><td th:text="${#temporals.format(dispute.filedOn, 'dd MMM yyyy HH:mm')}">date</td></tr>
+    </table>
+    <p th:text="${dispute.description}">description</p>
+    <form th:if="${dispute.status == 'OPEN'}" method="post" th:action="@{/admin/disputes/{id}/review(id=${dispute.id})}">
+      <button class="btn btn-outline">Start review</button>
+    </form>
+  </section>
+
+  <section class="panel" th:if="${dispute.resolution == null}">
+    <h3>Record the resolution</h3>
+    <form method="post" th:action="@{/admin/disputes/{id}/resolve(id=${dispute.id})}">
+      <label for="decision">Decision</label>
+      <select id="decision" name="decision" required>
+        <option th:each="d : ${decisions}" th:value="${d.key}" th:text="${d.value}">Refund</option>
+      </select>
+      <label for="notes">Explanation for the customer</label>
+      <textarea id="notes" name="notes" rows="3" minlength="10" maxlength="1000" required></textarea>
+      <p><button class="btn">Resolve</button></p>
+    </form>
+  </section>
+
+  <section class="panel" th:if="${dispute.resolution != null}">
+    <h3>Resolution</h3>
+    <p><b th:text="${dispute.resolution.decisionLabel}">Decision</b></p>
+    <p th:text="${dispute.resolution.notes}">notes</p>
+    <p class="muted small" th:text="'By ' + ${dispute.resolution.resolvedBy.name} + ' on ' + ${#temporals.format(dispute.resolution.resolvedOn, 'dd MMM yyyy')}">by</p>
+  </section>
+</main>
+
+<div th:replace="~{fragments :: footer}"></div>
+</body>
+</html>

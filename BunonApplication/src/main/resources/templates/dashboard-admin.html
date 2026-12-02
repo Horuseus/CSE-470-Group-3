@@ -40,9 +40,10 @@
       <section class="a-panel">
         <h3>Work queue</h3>
         <ul class="a-queue">
-          <li><b>Weaver verification</b><span>Not built yet (F16)</span></li>
+          <li><b>Weaver verification</b><span><a th:href="@{/admin/verification}" th:text="${pendingVerifications} + ' waiting'">0 waiting</a></span></li>
+          <li><b>Craft seals</b><span><a th:href="@{/admin/seals}">Manage seals</a></span></li>
           <li><b>Deliveries</b><span>Not built yet (F18)</span></li>
-          <li><b>Disputes</b><span>Not built yet (F20)</span></li>
+          <li><b>Disputes</b><span><a th:href="@{/admin/disputes}" th:text="${openDisputes} + ' open'">0 open</a></span></li>
         </ul>
       </section>
     </div>

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Verification')}"></head>
+<body>
+<div th:replace="~{fragments :: header}"></div>
+
+<div class="container workspace">
+  <aside th:replace="~{fragments :: weaverSidebar('verification')}"></aside>
+  <main class="workspace-main">
+    <h1 class="page-title">NID verification</h1>
+    <p class="lead">An administrator checks your NID by hand before your account is marked as verified.</p>
+    <div th:replace="~{fragments :: flash}"></div>
+    <div th:replace="~{fragments :: verifyBanner(${status})}"></div>
+    <p th:if="${status == 'VERIFIED'}" class="flash ok">✔ You are a verified weaver.</p>
+
+    <section class="panel" th:if="${canSubmit}">
+      <h3>Send your NID</h3>
+      <form method="post" enctype="multipart/form-data" th:action="@{/verification}">
+        <div class="row">
+          <div><label for="nidNumber">NID number</label>
+            <input id="nidNumber" name="nidNumber" pattern="[0-9]{10}|[0-9]{13}|[0-9]{17}" title="10, 13 or 17 digits" required></div>
+          <div><label for="nidImage">Photo of the NID card</label>
+            <input id="nidImage" type="file" name="nidImage" accept="image/png,image/jpeg,image/gif" required></div>
+        </div>
+        <p><button class="btn">Send for review</button></p>
+      </form>
+    </section>
+
+    <section class="panel">
+      <h3>My applications</h3>
+      <p th:if="${#lists.isEmpty(applications)}" class="muted">You have not sent anything yet.</p>
+      <table class="list" th:unless="${#lists.isEmpty(applications)}">
+        <tr><th>Sent</th><th>NID</th><th>Status</th><th>Note from the administrator</th></tr>
+        <tr th:each="a : ${applications}">
+          <td th:text="${#temporals.format(a.submittedOn, 'dd MMM yyyy')}">date</td>
+          <td th:text="${a.maskedNid}">******1234</td>
+          <td><span class="badge" th:text="${a.statusLabel}"
+                    th:classappend="${a.status == 'APPROVED'} ? 'b-stock' : (${a.status == 'PENDING'} ? 'b-pre' : 'b-out')">Status</span></td>
+          <td th:text="${a.adminNote} ?: '-'">note</td>
+        </tr>
+      </table>
+    </section>
+  </main>
+</div>
+
+<div th:replace="~{fragments :: footer}"></div>
+</body>
+</html>

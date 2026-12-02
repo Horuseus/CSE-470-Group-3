@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Disputes')}"></head>
+<body>
+<div th:replace="~{fragments :: header}"></div>
+
+<main class="container">
+  <h1 class="page-title">Disputes</h1>
+  <p class="lead">Complaints about quality, wrong orders, delivery delays and payments.</p>
+  <div th:replace="~{fragments :: flash}"></div>
+
+  <p th:if="${#lists.isEmpty(disputes)}" class="lead">No complaints yet.</p>
+  <table class="list" th:unless="${#lists.isEmpty(disputes)}">
+    <tr><th>#</th><th>Customer</th><th>About</th><th>Order</th><th>Filed</th><th>Status</th><th></th></tr>
+    <tr th:each="d : ${disputes}">
+      <td th:text="${d.id}">1</td>
+      <td th:text="${d.customer.name}">Customer</td>
+      <td th:text="${d.categoryLabel}">Category</td>
+      <td th:text="${d.subOrder != null} ? '#' + ${d.subOrder.id} : '-'">-</td>
+      <td th:text="${#temporals.format(d.filedOn, 'dd MMM yyyy')}">date</td>
+      <td><span class="badge" th:text="${d.statusLabel}" th:classappend="${d.status == 'RESOLVED'} ? 'b-stock' : (${d.status == 'OPEN'} ? 'b-out' : 'b-pre')">Open</span></td>
+      <td><a class="btn btn-small" th:href="@{/admin/disputes/{id}(id=${d.id})}">Open</a></td>
+    </tr>
+  </table>
+</main>
+
+<div th:replace="~{fragments :: footer}"></div>
+</body>
+</html>

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Verification queue')}"></head>
+<body>
+<div th:replace="~{fragments :: header}"></div>
+
+<main class="container">
+  <h1 class="page-title">Weaver verification</h1>
+  <p class="lead">Check the NID number and photo, then approve, reject or ask for a correction.</p>
+  <div th:replace="~{fragments :: flash}"></div>
+
+  <section class="panel">
+    <h3 th:text="'Waiting for review (' + ${#lists.size(pending)} + ')'">Waiting</h3>
+    <p th:if="${#lists.isEmpty(pending)}" class="muted">Nothing waiting. 🎉</p>
+    <table class="list" th:unless="${#lists.isEmpty(pending)}">
+      <tr><th>Weaver</th><th>District</th><th>NID</th><th>Sent</th><th></th></tr>
+      <tr th:each="a : ${pending}">
+        <td th:text="${a.weaver.name}">Name</td>
+        <td th:text="${a.weaver.district}">District</td>
+        <td th:text="${a.maskedNid}">******1234</td>
+        <td th:text="${#temporals.format(a.submittedOn, 'dd MMM yyyy HH:mm')}">date</td>
+        <td><a class="btn btn-small" th:href="@{/admin/verification/{id}(id=${a.id})}">Review</a></td>
+      </tr>
+    </table>
+  </section>
+
+  <section class="panel">
+    <h3>Already reviewed</h3>
+    <table class="list">
+      <tr><th>Weaver</th><th>Status</th><th>Reviewed</th><th>Note</th><th></th></tr>
+      <tr th:each="a : ${reviewed}">
+        <td th:text="${a.weaver.name}">Name</td>
+        <td><span class="badge" th:text="${a.statusLabel}" th:classappend="${a.status == 'APPROVED'} ? 'b-stock' : 'b-out'">Status</span></td>
+        <td th:text="${a.reviewedOn != null} ? ${#temporals.format(a.reviewedOn, 'dd MMM yyyy')} : '-'">date</td>
+        <td th:text="${a.adminNote} ?: '-'">note</td>
+        <td><a class="link-strong" th:href="@{/admin/verification/{id}(id=${a.id})}">Open</a></td>
+      </tr>
+    </table>
+  </section>
+</main>
+
+<div th:replace="~{fragments :: footer}"></div>
+</body>
+</html>

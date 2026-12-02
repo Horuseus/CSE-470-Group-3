@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Craft seals')}"></head>
+<body>
+<div th:replace="~{fragments :: header}"></div>
+
+<main class="container">
+  <h1 class="page-title">Authentic Handloom Craft Seals</h1>
+  <p class="lead">Only verified weavers (and their products) can receive a seal. Write what evidence you checked.</p>
+  <div th:replace="~{fragments :: flash}"></div>
+
+  <div class="grid-2">
+    <section class="panel">
+      <h3>Award a seal to a weaver</h3>
+      <form method="post" th:action="@{/admin/seals/weaver}">
+        <label for="weaverId">Verified weaver</label>
+        <select id="weaverId" name="weaverId" required>
+          <option th:each="w : ${weavers}" th:value="${w.id}" th:text="${w.name} + ' · ' + ${w.district}">Weaver</option>
+        </select>
+        <label for="wLevel">Level</label>
+        <select id="wLevel" name="level"><option th:each="l : ${levels}" th:value="${l}" th:text="${l}">Gold</option></select>
+        <label for="wEvidence">Evidence checked</label>
+        <textarea id="wEvidence" name="evidence" rows="2" maxlength="500" placeholder="e.g. Workshop visit, loom seen, NID matches" required></textarea>
+        <p><button class="btn">Award seal</button></p>
+      </form>
+    </section>
+
+    <section class="panel">
+      <h3>Award a seal to a product</h3>
+      <form method="post" th:action="@{/admin/seals/product}">
+        <label for="productId">Product (of a verified weaver)</label>
+        <select id="productId" name="productId" required>
+          <option th:each="p : ${products}" th:value="${p.id}" th:text="${p.title} + ' · ' + ${p.weaver.name}">Product</option>
+        </select>
+        <label for="pLevel">Level</label>
+        <select id="pLevel" name="level"><option th:each="l : ${levels}" th:value="${l}" th:text="${l}">Gold</option></select>
+        <label for="pEvidence">Evidence checked</label>
+        <textarea id="pEvidence" name="evidence" rows="2" maxlength="500" placeholder="e.g. Pattern and yarn checked against the passport" required></textarea>
+        <p><button class="btn">Award seal</button></p>
+      </form>
+    </section>
+  </div>
+
+  <section class="panel">
+    <h3>All seals</h3>
+    <p th:if="${#lists.isEmpty(seals)}" class="muted">No seals yet.</p>
+    <table class="list" th:unless="${#lists.isEmpty(seals)}">
+      <tr><th>For</th><th>Level</th><th>Evidence</th><th>Issued</th><th>Status</th><th></th></tr>
+      <tr th:each="s : ${seals}">
+        <td th:text="${s.product != null} ? 'Product: ' + ${s.product.title} : 'Weaver: ' + ${s.weaver.name}">Target</td>
+        <td th:text="${s.level}">Gold</td>
+        <td th:text="${s.evidence}">evidence</td>
+        <td th:text="${#temporals.format(s.issuedOn, 'dd MMM yyyy')}">date</td>
+        <td>
+          <span class="badge" th:classappend="${s.active} ? 'b-stock' : 'b-out'" th:text="${s.active} ? 'Active' : 'Revoked'">Active</span>
+          <div class="muted small" th:if="${!s.active}" th:text="${s.revokeReason}">reason</div>
+        </td>
+        <td>
+          <form th:if="${s.active}" method="post" th:action="@{/admin/seals/{id}/revoke(id=${s.id})}" class="inline">
+            <input name="reason" placeholder="Reason" minlength="5" required>
+            <button class="btn btn-small btn-danger">Revoke</button>
+          </form>
+        </td>
+      </tr>
+    </table>
+  </section>
+</main>
+
+<div th:replace="~{fragments :: footer}"></div>
+</body>
+</html>
