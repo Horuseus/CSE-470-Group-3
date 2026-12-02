@@ -1,6 +1,7 @@
 target/
 data/
 uploads/
+private-uploads/
 .idea/
 *.iml
 # Private settings (database password). Never upload these:

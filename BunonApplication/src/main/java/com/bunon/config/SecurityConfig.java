@@ -31,10 +31,12 @@ public class SecurityConfig {
                 .requestMatchers("/passport", "/passport/*", "/passport/*/qr.png").permitAll()
                 // 2. Weaver tools: only weavers and cooperative members
                 .requestMatchers("/passport/*/entries", "/looms/**", "/jobs/**", "/designs/**",
-                                 "/price/**", "/availability/**").hasAnyRole("WEAVER", "COOPERATIVE_MEMBER")
-                // 3. Administrator pages
+                                 "/price/**", "/availability/**", "/verification/**").hasAnyRole("WEAVER", "COOPERATIVE_MEMBER")
+                // 3. Customer tools: only customers 
+                .requestMatchers("/disputes/**").hasRole("CUSTOMER")
+                // 4. Administrator pages (verification queue, seals, disputes, users)
                 .requestMatchers("/admin/**").hasRole("ADMIN")
-                // 4. Everything else (like /dashboard): any logged-in user
+                // 5. Everything else (like /dashboard): any logged-in user
                 .anyRequest().authenticated())
             .formLogin(form -> form
                 .loginPage("/login")                 // our own login page instead of Spring's plain one

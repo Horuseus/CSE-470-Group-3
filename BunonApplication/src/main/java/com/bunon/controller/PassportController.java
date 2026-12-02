@@ -77,7 +77,7 @@ public class PassportController {
         }
         // Craft seal: one given to this product, otherwise one given to its weaver
         CraftSeal seal = sealRepository.findFirstByProductIdAndStatus(productId, "ACTIVE")
-                .orElseGet(() -> sealRepository.findFirstByWeaverIdAndStatus(product.getWeaver().getId(), "ACTIVE").orElse(null));
+                .orElseGet(() -> sealRepository.findFirstByWeaverIdAndProductIsNullAndStatus(product.getWeaver().getId(), "ACTIVE").orElse(null));
 
         // Only the weaver who owns this product may add history (nobody else sees the form)
         Weaver me = currentWeaver.getOrNull();

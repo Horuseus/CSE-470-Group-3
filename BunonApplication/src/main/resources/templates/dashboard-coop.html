@@ -24,6 +24,7 @@
       <a th:href="@{/account}">My account</a>
     </div>
     <div th:replace="~{fragments :: flash}"></div>
+    <div th:replace="~{fragments :: verifyBanner(${verificationStatus})}"></div>
 
     <section id="weaving" class="coop-block">
       <h2>My weaving</h2>
@@ -33,6 +34,7 @@
         <a th:href="@{/price}"><b>💰 Pricing</b><span>Work out a fair price</span></a>
         <a th:href="@{/availability}"><b>📦 Stock &amp; pre-orders</b><span>Products and QR passports</span></a>
         <a th:href="@{/shop}"><b>🛍 My shop</b><span>See your own products</span></a>
+        <a th:href="@{/verification}"><b>✅ Verification</b><span>NID status</span></a>
       </div>
     </section>
 

@@ -40,6 +40,11 @@
         <p th:text="${user.deliveryAddress} ?: 'Not set yet'">address</p>
         <a class="btn btn-outline btn-small" th:href="@{/account}">Change in my account</a>
       </section>
+      <section class="panel">
+        <h3>Problem with an order?</h3>
+        <p>File a complaint and follow how it is resolved.</p>
+        <a class="btn btn-outline btn-small" th:href="@{/disputes}">My complaints</a>
+      </section>
     </div>
   </div>
 </div>

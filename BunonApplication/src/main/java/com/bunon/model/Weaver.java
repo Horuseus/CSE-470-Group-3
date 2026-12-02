@@ -25,6 +25,8 @@ public class Weaver {
 
     @OneToOne                        // the login account this weaver profile belongs to
     private User user;
+        // NEW (F16): NOT_SUBMITTED, PENDING, CORRECTION_REQUESTED, REJECTED or VERIFIED. Old rows are null = NOT_SUBMITTED.
+    private String verificationStatus;
 
     public Weaver() { }   // JPA needs an empty constructor
 
@@ -49,4 +51,7 @@ public class Weaver {
     public String getDistrict() { return district; }
     public String getSpecialization() { return specialization; }
     public String getBio() { return bio; }
+    public String getVerificationStatus() { return verificationStatus == null ? "NOT_SUBMITTED" : verificationStatus; }
+    public void setVerificationStatus(String v) { this.verificationStatus = v; }
+    public boolean isVerified() { return "VERIFIED".equals(getVerificationStatus()); }
 }

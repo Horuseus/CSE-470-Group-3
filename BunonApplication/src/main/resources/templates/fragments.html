@@ -45,6 +45,7 @@
         <li><a th:href="@{/dashboard}">Home</a></li>
         <li><a th:href="@{/shop}">Shop</a></li>
         <li><a th:href="@{/passport}">Verify Product</a></li>
+        <li><a th:href="@{/disputes}">My Complaints</a></li>
       </th:block>
 
       <th:block sec:authorize="hasAnyRole('WEAVER','COOPERATIVE_MEMBER')">
@@ -55,6 +56,9 @@
       <th:block sec:authorize="hasRole('ADMIN')">
         <li><a th:href="@{/dashboard}">Dashboard</a></li>
         <li><a th:href="@{/admin/users}">Users</a></li>
+        <li><a th:href="@{/admin/verification}">Verification</a></li>
+        <li><a th:href="@{/admin/seals}">Seals</a></li>
+        <li><a th:href="@{/admin/disputes}">Disputes</a></li>
         <li><a th:href="@{/shop}">Shop</a></li>
       </th:block>
     </ul>
@@ -100,6 +104,7 @@
     <a th:href="@{/availability}" th:classappend="${active == 'availability'} ? 'active'">📦 Stock &amp; Pre-orders</a>
     <a th:href="@{/passport}" th:classappend="${active == 'passport'} ? 'active'">🔖 QR Passports</a>
     <span class="side-label">Account</span>
+    <a th:href="@{/verification}" th:classappend="${active == 'verification'} ? 'active'">✅ Verification</a>
     <a th:href="@{/account}">⚙ My Account</a>
   </nav>
 </aside>
@@ -108,6 +113,16 @@
 <div th:fragment="flash" class="flash-area">
   <div th:if="${message}" class="flash ok" th:text="${message}">Saved.</div>
   <div th:if="${error}" class="flash err" th:text="${error}">Something went wrong.</div>
+</div>
+
+<!-- NEW (F16): status banner for weavers; hidden once verified -->
+<div th:fragment="verifyBanner(status)" th:if="${status != 'VERIFIED'}" class="flash"
+     th:classappend="${status == 'PENDING'} ? 'ok' : 'err'">
+  <span th:if="${status == 'PENDING'}">Your NID is waiting for administrator review.</span>
+  <span th:if="${status == 'NOT_SUBMITTED'}">Please send your NID to get verified.</span>
+  <span th:if="${status == 'CORRECTION_REQUESTED'}">The administrator asked you to correct your NID details.</span>
+  <span th:if="${status == 'REJECTED'}">Your verification was rejected. You can send a new application.</span>
+  <a class="link-strong" th:href="@{/verification}">Open verification page</a>
 </div>
 
 <!-- A row of big picture-style category cards (Womenswear / Menswear) -->
