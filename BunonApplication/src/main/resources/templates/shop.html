@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head th:replace="~{fragments :: head('Shop')}"></head>
 <body>
 <div th:replace="~{fragments :: header}"></div>
@@ -36,20 +36,25 @@
     <p th:if="${#lists.isEmpty(products)}" class="lead">Nothing here yet.</p>
 
     <div class="products">
-      <a th:each="p, s : ${products}" class="pcard" th:href="@{/passport/{id}(id=${p.id})}">
-        <div class="img weave" th:classappend="${s.odd} ? 't2' : 't1'">
+      <div th:each="p, s : ${products}" class="pcard">
+        <a class="img weave" th:classappend="${s.odd} ? 't2' : 't1'" th:href="@{/passport/{id}(id=${p.id})}">
           <img th:if="${p.imageFile != null}" th:src="@{'/uploads/' + ${p.imageFile}}" th:alt="${p.title}">
-        </div>
+        </a>
         <div class="body">
-          <b th:text="${p.title}">Jamdani Saree</b>
+          <a th:href="@{/passport/{id}(id=${p.id})}"><b th:text="${p.title}">Jamdani Saree</b></a>
           <div class="muted" th:text="${p.category} + ' · ' + ${p.weaveType}">Saree · Jamdani</div>
           <div class="price" th:text="'৳ ' + ${#numbers.formatDecimal(p.price, 1, 'COMMA', 0, 'POINT')}">৳ 8,500</div>
           <span class="badge" th:classappend="${p.preorder} ? 'b-pre' : (${p.stockQty > 0} ? 'b-stock' : 'b-out')"
                 th:text="${p.availabilityLabel}">In stock</span>
           <span class="muted small" th:if="${p.preorder and p.expectedDate != null}"
                 th:text="'Ready ' + ${#temporals.format(p.expectedDate, 'dd MMM yyyy')}"></span>
+          <form sec:authorize="hasRole('CUSTOMER')" th:if="${p.preorder or p.stockQty > 0}" method="post" th:action="@{/cart/add}">
+            <input type="hidden" name="productId" th:value="${p.id}">
+            <input type="hidden" name="quantity" value="1">
+            <button class="btn btn-small">Add to cart</button>
+          </form>
         </div>
-      </a>
+      </div>
     </div>
   </section>
 </main>

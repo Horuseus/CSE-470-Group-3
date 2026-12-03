@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Order progress')}"></head>
+<body>
+<div th:replace="~{fragments :: header}"></div>
+
+<div class="container workspace">
+  <aside th:replace="~{fragments :: weaverSidebar('orders')}"></aside>
+<main class="workspace-main">
+  <p><a class="link-strong" th:href="@{/weaver-orders}">← Back to orders</a></p>
+  <h1 class="page-title" th:text="'Order #' + ${sub.id}">Order</h1>
+  <p class="lead" th:text="${sub.title}">Title</p>
+  <div th:replace="~{fragments :: flash}"></div>
+
+  <div class="grid-2">
+    <section class="panel">
+      <h3>Order details</h3>
+      <table class="kv">
+        <tr><th>Customer</th><td th:text="${sub.order.customer.name}">Customer</td></tr>
+        <tr><th>Phone</th><td th:text="${sub.order.customer.phone}">phone</td></tr>
+        <tr><th>Delivery address</th><td th:text="${sub.order.deliveryAddress}">address</td></tr>
+        <tr th:if="${not #strings.isEmpty(sub.order.note)}"><th>Customer note</th><td th:text="${sub.order.note}">note</td></tr>
+        <tr><th>Items subtotal</th><td th:text="'৳ ' + ${#numbers.formatDecimal(sub.subtotal, 1, 'COMMA', 2, 'POINT')}">৳ 0.00</td></tr>
+        <tr><th>Platform commission</th><td th:text="'৳ ' + ${#numbers.formatDecimal(sub.commission, 1, 'COMMA', 2, 'POINT')}">৳ 0.00</td></tr>
+        <tr><th>Your share</th><td><b th:text="'৳ ' + ${#numbers.formatDecimal(sub.weaverShare, 1, 'COMMA', 2, 'POINT')}">৳ 0.00</b></td></tr>
+        <tr><th>Status</th><td><span class="badge" th:text="${sub.statusLabel}"
+              th:classappend="${sub.status == 'COMPLETED'} ? 'b-stock' : (${sub.status == 'PLACED'} ? 'b-out' : 'b-pre')">Status</span></td></tr>
+      </table>
+      <ul class="jobs">
+        <li th:each="i : ${sub.items}">
+          <span th:text="${i.title} + ' × ' + ${i.quantity}">Item × 1</span>
+          <span class="badge b-role" th:if="${i.custom}">Custom</span>
+        </li>
+      </ul>
+    </section>
+
+    <section class="panel">
+      <h3>Loom schedule</h3>
+      <p class="muted small" th:if="${sub.loom != null}"
+         th:text="'On ' + ${sub.loom.loomType} + ' for ' + ${sub.hoursRequired} + ' hours. Change it below if needed.'">On a loom</p>
+      <p class="muted small" th:if="${sub.loom == null}">Put this order on a loom so your workload and finish dates stay accurate.</p>
+      <p class="flash err" th:if="${#lists.isEmpty(looms)}">You have no looms yet. <a class="link-strong" th:href="@{/looms}">Add one</a>.</p>
+      <form th:unless="${#lists.isEmpty(looms) or sub.status == 'COMPLETED'}" method="post" th:action="@{/weaver-orders/{id}/loom(id=${sub.id})}">
+        <label for="loomId">Loom</label>
+        <select id="loomId" name="loomId">
+          <option th:each="l : ${looms}" th:value="${l.id}" th:text="${l.loomType} + ' (' + ${l.weeklyHours} + ' h/week)'"
+                  th:selected="${sub.loom != null and sub.loom.id == l.id}">Pit loom</option>
+        </select>
+        <label for="hours">Weaving hours needed</label>
+        <input id="hours" type="number" name="hours" min="1" max="5000" th:value="${sub.hoursRequired > 0} ? ${sub.hoursRequired} : 20" required>
+        <p><button class="btn btn-outline">Save to loom schedule</button></p>
+      </form>
+    </section>
+  </div>
+
+  <section class="panel" th:with="next=${sub.nextMilestone}">
+    <h3>Production stages</h3>
+    <div class="bar"><span class="seg s-mat" th:style="'width:' + ${sub.progressPercent} + '%'"></span></div>
+    <ol class="progress-steps stack">
+      <li th:each="m : ${sub.milestones}"
+          th:classappend="${m.status == 'COMPLETED'} ? 'done' : (${m.status == 'IN_PROGRESS'} ? 'doing' : '')">
+        <b th:text="${m.stepNo} + '. ' + ${m.stageLabel}">1. Yarn dyeing</b>
+        <span class="badge" th:text="${m.statusLabel}"
+              th:classappend="${m.status == 'COMPLETED'} ? 'b-stock' : (${m.status == 'IN_PROGRESS'} ? 'b-pre' : 'b-out')">Not started</span>
+        <span class="muted small" th:if="${m.note != null}" th:text="${m.note}">note</span>
+        <form th:if="${next != null and next.id == m.id}" method="post" class="row"
+              th:action="@{/weaver-orders/{id}/milestones/{mid}(id=${sub.id}, mid=${m.id})}">
+          <div class="shrink">
+            <label>Status</label>
+            <select name="status">
+              <option value="IN_PROGRESS" th:selected="${m.status == 'IN_PROGRESS'}">In progress</option>
+              <option value="COMPLETED">Completed</option>
+            </select>
+          </div>
+          <div style="flex:2"><label>Note for the customer (optional)</label>
+            <input name="note" maxlength="500" placeholder="e.g. Natural indigo dye, two baths"></div>
+          <div class="shrink"><button class="btn">Update</button></div>
+        </form>
+      </li>
+    </ol>
+  </section>
+</main>
+</div>
+
+<div th:replace="~{fragments :: footer}"></div>
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Send a quote')}"></head>
+<body>
+<div th:replace="~{fragments :: header}"></div>
+
+<div class="container workspace">
+  <aside th:replace="~{fragments :: weaverSidebar('quotes')}"></aside>
+<main class="workspace-main">
+  <p><a class="link-strong" th:href="@{/quote-requests}">← Back to requests</a></p>
+  <h1 class="page-title" th:text="${customRequest.title}">Request</h1>
+  <div th:replace="~{fragments :: flash}"></div>
+
+  <div class="grid-2">
+    <section class="panel">
+      <h3>What the customer wants</h3>
+      <table class="kv">
+        <tr><th>Description</th><td th:text="${customRequest.description}">description</td></tr>
+        <tr><th>Product type</th><td th:text="${customRequest.category}">Saree</td></tr>
+        <tr><th>Weave / style</th><td th:text="${customRequest.weaveType}">Jamdani</td></tr>
+        <tr><th>Colour</th><td th:text="${customRequest.color}">Red</td></tr>
+        <tr><th>Material</th><td th:text="${customRequest.material}">Cotton</td></tr>
+        <tr><th>Quantity</th><td th:text="${customRequest.quantity}">1</td></tr>
+        <tr><th>Total budget</th><td th:text="'৳ ' + ${#numbers.formatDecimal(customRequest.budget, 1, 'COMMA', 0, 'POINT')}">৳ 0</td></tr>
+        <tr><th>Needed by</th><td th:text="${#temporals.format(customRequest.requiredBy, 'dd MMM yyyy')}">date</td></tr>
+        <tr><th>Preferred region</th><td th:text="${not #strings.isEmpty(customRequest.region)} ? ${customRequest.region} : 'Any'">Any</td></tr>
+        <tr th:if="${match != null}"><th>Your match</th>
+            <td><span class="badge b-stock" th:text="${match.score()} + '%'">100%</span>
+                <span class="muted small" th:if="${match.earliest() != null}"
+                      th:text="'Your looms could finish by ' + ${#temporals.format(match.earliest(), 'dd MMM yyyy')}">date</span></td></tr>
+      </table>
+    </section>
+
+    <section class="panel">
+      <h3 th:text="${quote == null} ? 'Send a quote' : 'Your quote'">Send a quote</h3>
+      <p class="muted small" th:if="${quote != null}"
+         th:text="'Status: ' + ${quote.statusLabel} + ' · total ৳ ' + ${#numbers.formatDecimal(quote.total, 1, 'COMMA', 2, 'POINT')} + ' · delivery by ' + ${#temporals.format(quote.deliveryDate, 'dd MMM yyyy')}">status</p>
+      <p class="flash err" th:unless="${customRequest.open}">This request is no longer open for quotes.</p>
+      <form th:if="${customRequest.open}" method="post" th:action="@{/quote-requests/{id}/quote(id=${customRequest.id})}">
+        <label for="unitPrice">Price per piece (৳)</label>
+        <input id="unitPrice" type="number" name="unitPrice" min="1" step="any" th:value="${quote != null} ? ${quote.unitPrice}" required>
+        <label for="estimatedDays">Days needed to deliver</label>
+        <input id="estimatedDays" type="number" name="estimatedDays" min="1" max="365" th:value="${quote != null} ? ${quote.estimatedDays}" required>
+        <label for="message">Message to the customer (optional)</label>
+        <textarea id="message" name="message" rows="3" maxlength="500" th:text="${quote != null} ? ${quote.message}"></textarea>
+        <p><button class="btn" th:text="${quote == null} ? 'Send quote' : 'Update quote'">Send quote</button></p>
+      </form>
+    </section>
+  </div>
+</main>
+</div>
+
+<div th:replace="~{fragments :: footer}"></div>
+</body>
+</html>

@@ -12,6 +12,7 @@
       <p>Find something woven by hand, made by the weaver who wove it.</p>
       <div class="l-actions">
         <a class="btn btn-light" th:href="@{/shop}">Shop handloom</a>
+        <a class="btn btn-ghost-light" th:href="@{/custom-requests/new}">Request a custom piece</a>
         <a class="btn btn-ghost-light" th:href="@{/passport}">Verify a product</a>
       </div>
     </div>
@@ -39,6 +40,18 @@
         <h3>Delivery address</h3>
         <p th:text="${user.deliveryAddress} ?: 'Not set yet'">address</p>
         <a class="btn btn-outline btn-small" th:href="@{/account}">Change in my account</a>
+      </section>
+      <section class="panel">
+        <h3>My orders</h3>
+        <p th:text="${orderCount} + ' placed. Follow the progress of each one.'">0 placed</p>
+        <a class="btn btn-outline btn-small" th:href="@{/orders}">Track orders</a>
+        <a class="btn btn-outline btn-small" th:href="@{/cart}">Open cart</a>
+      </section>
+      <section class="panel">
+        <h3>Custom orders</h3>
+        <p th:text="${requestCount} + ' request(s). Describe what you want and compare quotes.'">0 requests</p>
+        <a class="btn btn-outline btn-small" th:href="@{/custom-requests}">My requests</a>
+        <a class="btn btn-outline btn-small" th:href="@{/custom-requests/new}">New request</a>
       </section>
       <section class="panel">
         <h3>Problem with an order?</h3>

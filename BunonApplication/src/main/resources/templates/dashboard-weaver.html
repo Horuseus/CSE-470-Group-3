@@ -21,6 +21,13 @@
       <div class="stat"><span>Products</span><b th:text="${#lists.size(products)}">0</b></div>
       <div class="stat"><span>Looms</span><b th:text="${loomCount}">0</b></div>
       <div class="stat"><span>Hours of work waiting</span><b th:text="${pendingHours}">0</b></div>
+      <div class="stat"><span>Orders in progress</span><b th:text="${activeOrders}">0</b></div>
+      <div class="stat stat-accent"><span>New quote requests</span><b th:text="${newRequests}">0</b></div>
+    </div>
+
+    <div class="quick">
+      <a class="quick-card" th:href="@{/quote-requests}"><b>✉ Quote requests</b><span>Custom orders that suit your looms</span></a>
+      <a class="quick-card" th:href="@{/weaver-orders}"><b>🧾 Orders &amp; progress</b><span>Update stages for your customers</span></a>
     </div>
 
     <div class="section-head first"><h2>My shop</h2><a th:href="@{/availability}">Manage stock</a></div>

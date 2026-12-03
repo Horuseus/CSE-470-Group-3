@@ -30,6 +30,8 @@ public class Product {
         this.stockQty = stockQty; this.expectedDate = expectedDate; this.preorder = preorder;
     }
 
+    public void reduceStock(int quantity) { this.stockQty = Math.max(0, this.stockQty - quantity); }
+
     public String getAvailabilityLabel() {
         if (preorder) return "Pre-order";
         if (stockQty > 0) return "In stock";

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Order progress')}"></head>
+<body>
+<div th:replace="~{fragments :: header}"></div>
+
+<main class="container">
+  <p><a class="link-strong" th:href="@{/orders}">← Back to my orders</a></p>
+  <h1 class="page-title" th:text="'Order #' + ${order.id}">Order</h1>
+  <div th:replace="~{fragments :: flash}"></div>
+
+  <section class="panel">
+    <table class="kv">
+      <tr><th>Placed</th><td th:text="${#temporals.format(order.placedOn, 'dd MMM yyyy HH:mm')}">date</td></tr>
+      <tr><th>Delivery address</th><td th:text="${order.deliveryAddress}">address</td></tr>
+      <tr th:if="${not #strings.isEmpty(order.note)}"><th>Your note</th><td th:text="${order.note}">note</td></tr>
+      <tr><th>Items</th><td th:text="'৳ ' + ${#numbers.formatDecimal(order.itemsTotal, 1, 'COMMA', 2, 'POINT')}">৳ 0.00</td></tr>
+      <tr><th>Shipping</th><td th:text="'৳ ' + ${#numbers.formatDecimal(order.shippingTotal, 1, 'COMMA', 2, 'POINT')}">৳ 0.00</td></tr>
+      <tr><th>Total</th><td><b th:text="'৳ ' + ${#numbers.formatDecimal(order.grandTotal, 1, 'COMMA', 2, 'POINT')}">৳ 0.00</b></td></tr>
+    </table>
+  </section>
+
+  <section class="panel" th:each="so : ${order.subOrders}">
+    <div class="request-head">
+      <b th:text="'Order #' + ${so.id} + ' · ' + ${so.title}">Order</b>
+      <span class="badge" th:text="${so.statusLabel}"
+            th:classappend="${so.status == 'COMPLETED'} ? 'b-stock' : (${so.status == 'PLACED'} ? 'b-out' : 'b-pre')">Status</span>
+    </div>
+    <p class="muted small" th:text="'Woven by ' + ${so.weaver.name} + ', ' + ${so.weaver.district}">Weaver</p>
+
+    <ul class="jobs">
+      <li th:each="i : ${so.items}">
+        <span th:text="${i.title} + ' × ' + ${i.quantity}">Item × 1</span>
+        <span class="badge b-role" th:if="${i.custom}">Custom</span>
+        <span class="muted" th:text="'৳ ' + ${#numbers.formatDecimal(i.lineTotal, 1, 'COMMA', 2, 'POINT')}">৳ 0.00</span>
+      </li>
+    </ul>
+    <p class="muted small" th:text="'Subtotal ৳ ' + ${#numbers.formatDecimal(so.subtotal, 1, 'COMMA', 2, 'POINT')} + ' · Shipping ৳ ' + ${#numbers.formatDecimal(so.shippingFee, 1, 'COMMA', 2, 'POINT')}">totals</p>
+
+    <h3>Production progress</h3>
+    <div class="bar"><span class="seg s-mat" th:style="'width:' + ${so.progressPercent} + '%'"></span></div>
+    <ol class="progress-steps">
+      <li th:each="m : ${so.milestones}"
+          th:classappend="${m.status == 'COMPLETED'} ? 'done' : (${m.status == 'IN_PROGRESS'} ? 'doing' : '')">
+        <b th:text="${m.stepNo} + '. ' + ${m.stageLabel}">1. Yarn dyeing</b>
+        <span class="badge" th:text="${m.statusLabel}"
+              th:classappend="${m.status == 'COMPLETED'} ? 'b-stock' : (${m.status == 'IN_PROGRESS'} ? 'b-pre' : 'b-out')">Not started</span>
+        <span class="muted small" th:if="${m.note != null}" th:text="${m.note}">note</span>
+        <span class="muted small" th:if="${m.updatedOn != null}" th:text="${#temporals.format(m.updatedOn, 'dd MMM yyyy')}">date</span>
+      </li>
+    </ol>
+    <p><a class="btn btn-outline btn-small" th:href="@{/disputes}">Report a problem with order #<span th:text="${so.id}">1</span></a></p>
+  </section>
+</main>
+
+<div th:replace="~{fragments :: footer}"></div>
+</body>
+</html>

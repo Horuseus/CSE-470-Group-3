@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Custom orders')}"></head>
+<body>
+<div th:replace="~{fragments :: header}"></div>
+
+<main class="container">
+  <p><a class="link-strong" th:href="@{/dashboard}">← Back to my dashboard</a></p>
+  <h1 class="page-title">Custom orders</h1>
+  <p class="lead">Describe what you want woven. Weavers that suit your request send quotes, and you pick the one you like.</p>
+  <div th:replace="~{fragments :: flash}"></div>
+  <p><a class="btn" th:href="@{/custom-requests/new}">New custom request</a></p>
+
+  <p th:if="${#lists.isEmpty(requests)}" class="lead">You have not made a custom request yet.</p>
+  <table class="list" th:unless="${#lists.isEmpty(requests)}">
+    <tr><th>#</th><th>Request</th><th>Quantity</th><th>Budget</th><th>Needed by</th><th>Quotes</th><th>Status</th><th></th></tr>
+    <tr th:each="r : ${requests}">
+      <td th:text="${r.id}">1</td>
+      <td><b th:text="${r.title}">Title</b><div class="muted small" th:text="${r.category} + ' · ' + ${r.weaveType}">Saree · Jamdani</div></td>
+      <td th:text="${r.quantity}">1</td>
+      <td th:text="'৳ ' + ${#numbers.formatDecimal(r.budget, 1, 'COMMA', 0, 'POINT')}">৳ 0</td>
+      <td th:text="${#temporals.format(r.requiredBy, 'dd MMM yyyy')}">date</td>
+      <td th:text="${#lists.size(r.quotes)}">0</td>
+      <td><span class="badge" th:text="${r.statusLabel}"
+                th:classappend="${r.status == 'ORDERED'} ? 'b-stock' : (${r.status == 'CANCELLED'} ? 'b-out' : 'b-pre')">Open</span></td>
+      <td><a class="btn btn-small" th:href="@{/custom-requests/{id}(id=${r.id})}">Open</a></td>
+    </tr>
+  </table>
+</main>
+
+<div th:replace="~{fragments :: footer}"></div>
+</body>
+</html>
