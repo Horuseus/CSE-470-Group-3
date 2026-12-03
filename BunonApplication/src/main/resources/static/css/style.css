@@ -405,3 +405,19 @@ button, .menu a, .side nav a, .role-card, .chip {
 .spark-bar { width: 100%; max-width: 56px; border-radius: 8px 8px 0 0; background: var(--primary-light); color: #fff; text-align: center; font-size: 11px; font-weight: 700; padding-top: 4px; overflow: hidden; }
 .spark-bar.latest { background: var(--primary); }
 .spark-label { font-size: 11px; color: var(--muted); padding: 6px 0 4px; white-space: nowrap; }
+
+/* ---------- Cart, orders and production progress (F6, F7, F8, F10) ---------- */
+.pcard a.img { display: block; }
+.pcard .body a:hover { color: var(--primary); }
+.pcard .body form { margin-top: 6px; }
+.cart-count { display: inline-block; min-width: 20px; margin-left: 6px; padding: 1px 6px; border-radius: 99px; background: var(--accent);
+    color: var(--ink); font-size: 12px; font-weight: 800; text-align: center; }
+.progress-steps { list-style: none; padding: 0; margin: 14px 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.progress-steps li { background: var(--bg); border: 2px solid var(--line); border-radius: 14px; padding: 14px; display: flex;
+    flex-direction: column; gap: 6px; align-items: flex-start; min-width: 0; overflow-wrap: anywhere; }
+.progress-steps li.done { border-color: var(--success); background: var(--success-soft); }
+.progress-steps li.doing { border-color: var(--accent); background: var(--accent-soft); }
+.progress-steps li form { width: 100%; }
+.progress-steps.stack { grid-template-columns: 1fr; }
+@media (max-width: 900px) { .progress-steps { grid-template-columns: repeat(2, 1fr); } .progress-steps.stack { grid-template-columns: 1fr; } }
+@media (max-width: 560px) { .progress-steps { grid-template-columns: 1fr; } }

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Custom request')}"></head>
+<body>
+<div th:replace="~{fragments :: header}"></div>
+
+<main class="container">
+  <p><a class="link-strong" th:href="@{/custom-requests}">← Back to custom orders</a></p>
+  <h1 class="page-title" th:text="${customRequest.title}">Request</h1>
+  <div th:replace="~{fragments :: flash}"></div>
+
+  <div class="flash ok" th:if="${customRequest.status == 'IN_CART'}">
+    You accepted a quote. <a class="link-strong" th:href="@{/cart}">Go to your cart</a> to check out.
+  </div>
+  <div class="flash ok" th:if="${customRequest.status == 'ORDERED'}">
+    This request was ordered. <a class="link-strong" th:href="@{/orders}">Follow it in My Orders</a>.
+  </div>
+
+  <div class="grid-2 wide-left">
+    <section class="panel">
+      <p>
+        <span class="badge big" th:text="${customRequest.statusLabel}"
+              th:classappend="${customRequest.status == 'ORDERED'} ? 'b-stock' : (${customRequest.status == 'CANCELLED'} ? 'b-out' : 'b-pre')">Open</span>
+      </p>
+      <table class="kv">
+        <tr><th>Description</th><td th:text="${customRequest.description}">description</td></tr>
+        <tr><th>Product type</th><td th:text="${customRequest.category}">Saree</td></tr>
+        <tr><th>Weave / style</th><td th:text="${customRequest.weaveType}">Jamdani</td></tr>
+        <tr><th>Colour</th><td th:text="${customRequest.color}">Red</td></tr>
+        <tr><th>Material</th><td th:text="${customRequest.material}">Cotton</td></tr>
+        <tr><th>Quantity</th><td th:text="${customRequest.quantity}">1</td></tr>
+        <tr><th>Total budget</th><td th:text="'৳ ' + ${#numbers.formatDecimal(customRequest.budget, 1, 'COMMA', 0, 'POINT')}">৳ 0</td></tr>
+        <tr><th>Needed by</th><td th:text="${#temporals.format(customRequest.requiredBy, 'dd MMM yyyy')}">date</td></tr>
+        <tr><th>Preferred region</th><td th:text="${not #strings.isEmpty(customRequest.region)} ? ${customRequest.region} : 'Any'">Any</td></tr>
+        <tr><th>Sent</th><td th:text="${#temporals.format(customRequest.createdOn, 'dd MMM yyyy')}">date</td></tr>
+      </table>
+      <form th:if="${customRequest.open}" method="post" th:action="@{/custom-requests/{id}/cancel(id=${customRequest.id})}">
+        <p><button class="btn btn-danger btn-small">Cancel request</button></p>
+      </form>
+    </section>
+
+    <section class="panel" th:if="${matches != null}">
+      <h3>Weavers that suit this request</h3>
+      <p class="muted small">Matched by style, region and loom workload.</p>
+      <p th:if="${#lists.isEmpty(matches)}" class="lead">No weaver matches yet. Check back soon.</p>
+      <ul class="jobs">
+        <li th:each="m : ${matches}">
+          <span><b th:text="${m.weaver().name}">Weaver</b> · <span th:text="${m.weaver().district}">District</span></span>
+          <span class="badge b-stock" th:text="${m.score()} + '% match'">100% match</span>
+          <span class="muted small" th:if="${m.earliest() != null}"
+                th:text="'Could finish by ' + ${#temporals.format(m.earliest(), 'dd MMM yyyy')}">date</span>
+        </li>
+      </ul>
+    </section>
+  </div>
+
+  <div class="section-head"><h2>Quotes</h2></div>
+  <p th:if="${#lists.isEmpty(customRequest.quotes)}" class="lead">No quotes yet. Matched weavers will send theirs here.</p>
+  <table class="list" th:unless="${#lists.isEmpty(customRequest.quotes)}">
+    <tr><th>Weaver</th><th>Price per piece</th><th>Total</th><th>Delivery by</th><th>Message</th><th>Status</th><th></th></tr>
+    <tr th:each="q : ${customRequest.quotes}">
+      <td><b th:text="${q.weaver.name}">Weaver</b><div class="muted small" th:text="${q.weaver.district}">District</div></td>
+      <td th:text="'৳ ' + ${#numbers.formatDecimal(q.unitPrice, 1, 'COMMA', 2, 'POINT')}">৳ 0.00</td>
+      <td>
+        <b th:text="'৳ ' + ${#numbers.formatDecimal(q.total, 1, 'COMMA', 2, 'POINT')}">৳ 0.00</b>
+        <div class="muted small" th:if="${q.overBudget}">Above your budget</div>
+      </td>
+      <td>
+        <span th:text="${#temporals.format(q.deliveryDate, 'dd MMM yyyy')}">date</span>
+        <div class="muted small" th:if="${q.late}">After your required date</div>
+        <div class="muted small" th:text="${q.estimatedDays} + ' days'">10 days</div>
+      </td>
+      <td th:text="${q.message}">message</td>
+      <td><span class="badge" th:text="${q.statusLabel}"
+                th:classappend="${q.status == 'ACCEPTED'} ? 'b-stock' : (${q.status == 'DECLINED'} ? 'b-out' : 'b-pre')">Sent</span></td>
+      <td>
+        <form th:if="${customRequest.open and q.status == 'SENT'}" method="post"
+              th:action="@{/custom-requests/{id}/quotes/{qid}/accept(id=${customRequest.id}, qid=${q.id})}">
+          <button class="btn btn-small">Accept quote</button>
+        </form>
+      </td>
+    </tr>
+  </table>
+</main>
+
+<div th:replace="~{fragments :: footer}"></div>
+</body>
+</html>

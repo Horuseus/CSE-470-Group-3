@@ -38,6 +38,14 @@
       </div>
     </section>
 
+    <section id="orders" class="coop-block">
+      <h2>Orders</h2>
+      <div class="coop-cards soon">
+        <a th:href="@{/quote-requests}"><b>✉ Quote requests</b><span th:text="${newRequests} + ' new for you'">new</span></a>
+        <a th:href="@{/weaver-orders}"><b>🧾 Orders &amp; progress</b><span th:text="${activeOrders} + ' in progress'">in progress</span></a>
+      </div>
+    </section>
+
     <section id="cooperative" class="coop-block">
       <h2>Cooperative</h2>
       <div class="coop-cards soon">

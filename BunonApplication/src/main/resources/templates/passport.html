@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head th:replace="~{fragments :: head('Product passport')}"></head>
 <body>
 <div th:replace="~{fragments :: header}"></div>
@@ -29,6 +29,8 @@
 
       <table class="kv">
         <tr><th>Weaver</th><td th:text="${product.weaver.name}">Name</td></tr>
+        <tr><th>Price</th><td th:text="'৳ ' + ${#numbers.formatDecimal(product.price, 1, 'COMMA', 0, 'POINT')}">৳ 0</td></tr>
+        <tr><th>Availability</th><td th:text="${product.availabilityLabel}">In stock</td></tr>
         <tr><th>Shop location</th>
             <td><span th:text="${product.weaver.district}">District</span><span th:if="${not #strings.isEmpty(product.weaver.shopAddress)}" th:text="', ' + ${product.weaver.shopAddress}"></span></td></tr>
         <tr><th>Loom</th><td th:text="${product.loom?.loomType} ?: '-'">Loom</td></tr>
@@ -39,6 +41,14 @@
             <td th:if="${finishedOn != null}" th:text="${#temporals.format(finishedOn, 'dd MMM yyyy')}">date</td>
             <td th:if="${finishedOn == null}" th:text="${product.expectedDate != null} ? 'Expected ' + ${#temporals.format(product.expectedDate, 'dd MMM yyyy')} : 'Not finished yet'">date</td></tr>
       </table>
+
+      <form sec:authorize="hasRole('CUSTOMER')" th:if="${product.preorder or product.stockQty > 0}" class="row no-print"
+            method="post" th:action="@{/cart/add}">
+        <input type="hidden" name="productId" th:value="${product.id}">
+        <div class="shrink"><label for="qty">Quantity</label>
+          <input id="qty" type="number" name="quantity" min="1" max="100" value="1" style="width:90px"></div>
+        <div class="shrink"><button class="btn">Add to cart</button></div>
+      </form>
     </section>
 
     <section class="panel center">

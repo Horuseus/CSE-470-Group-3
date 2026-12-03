@@ -3,6 +3,7 @@ package com.bunon;
 
 import com.bunon.model.*;
 import com.bunon.repository.*;
+import com.bunon.service.CustomOrderDemoData;
 import com.bunon.service.MaterialDemoData;
 import com.bunon.service.PassportService;
 import com.bunon.service.VerificationDemoData;
@@ -26,6 +27,7 @@ public class DataSeeder implements CommandLineRunner {
     private final PasswordEncoder passwordEncoder;
     private final VerificationDemoData verificationDemo; // NEW
     private final MaterialDemoData materialDemo;
+    private final CustomOrderDemoData customOrderDemo;
 
     public DataSeeder(UserRepository userRepository, WeaverRepository weaverRepository, LoomRepository loomRepository,
                       SubOrderRepository subOrderRepository, ProductRepository productRepository,
@@ -33,7 +35,8 @@ public class DataSeeder implements CommandLineRunner {
                       CraftSealRepository sealRepository,
                       PasswordEncoder passwordEncoder,
                       VerificationDemoData verificationDemo,
-                      MaterialDemoData materialDemo) {
+                      MaterialDemoData materialDemo,
+                      CustomOrderDemoData customOrderDemo) {
 
         this.userRepository = userRepository;
         this.weaverRepository = weaverRepository;
@@ -46,6 +49,7 @@ public class DataSeeder implements CommandLineRunner {
         this.passwordEncoder = passwordEncoder;
         this.verificationDemo = verificationDemo; // NEW
         this.materialDemo = materialDemo;
+        this.customOrderDemo = customOrderDemo;
     }
 
     @Override
@@ -58,6 +62,7 @@ public class DataSeeder implements CommandLineRunner {
 
         verificationDemo.seed(); // NEW
         materialDemo.seed();
+        customOrderDemo.seed();
     }
 
     private void createAccountsAndShop() {

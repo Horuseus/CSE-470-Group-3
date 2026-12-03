@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Checkout')}"></head>
+<body>
+<div th:replace="~{fragments :: header}"></div>
+
+<main class="container">
+  <p><a class="link-strong" th:href="@{/cart}">← Back to my cart</a></p>
+  <h1 class="page-title">Checkout</h1>
+  <p class="lead">Your cart has items from <b th:text="${#lists.size(summary.splits())}">2</b> weaver(s), so it will be placed as separate orders. Each weaver works on their own order and you can follow every one of them.</p>
+  <div th:replace="~{fragments :: flash}"></div>
+
+  <div class="grid-2 wide-left">
+    <div>
+      <section class="panel" th:each="sp : ${summary.splits()}">
+        <h3 th:text="'Order from ' + ${sp.weaver().name}">Order from Weaver</h3>
+        <p class="muted small" th:text="${sp.weaver().district}">District</p>
+        <table class="list">
+          <tr><th>Item</th><th>Price</th><th>Qty</th><th>Total</th></tr>
+          <tr th:each="i : ${sp.items()}">
+            <td th:text="${i.title}">Item</td>
+            <td th:text="'৳ ' + ${#numbers.formatDecimal(i.unitPrice, 1, 'COMMA', 2, 'POINT')}">৳ 0.00</td>
+            <td th:text="${i.quantity}">1</td>
+            <td th:text="'৳ ' + ${#numbers.formatDecimal(i.lineTotal, 1, 'COMMA', 2, 'POINT')}">৳ 0.00</td>
+          </tr>
+        </table>
+        <table class="kv">
+          <tr><th>Items subtotal</th><td th:text="'৳ ' + ${#numbers.formatDecimal(sp.subtotal(), 1, 'COMMA', 2, 'POINT')}">৳ 0.00</td></tr>
+          <tr><th th:text="'Platform commission (' + ${commissionPercent} + '%)'">Platform commission</th>
+              <td th:text="'৳ ' + ${#numbers.formatDecimal(sp.commission(), 1, 'COMMA', 2, 'POINT')}">৳ 0.00</td></tr>
+          <tr><th>Weaver's share</th><td th:text="'৳ ' + ${#numbers.formatDecimal(sp.weaverShare(), 1, 'COMMA', 2, 'POINT')}">৳ 0.00</td></tr>
+          <tr><th>Shipping</th>
+              <td>
+                <span th:text="'৳ ' + ${#numbers.formatDecimal(sp.shipping(), 1, 'COMMA', 2, 'POINT')}">৳ 0.00</span>
+                <span class="badge b-stock" th:if="${sp.sharedParcel()}">Shared parcel</span>
+              </td></tr>
+          <tr><th>This order</th><td><b th:text="'৳ ' + ${#numbers.formatDecimal(sp.total(), 1, 'COMMA', 2, 'POINT')}">৳ 0.00</b></td></tr>
+        </table>
+      </section>
+    </div>
+
+    <div>
+      <section class="panel">
+        <h3>Total to pay</h3>
+        <table class="kv">
+          <tr><th>Items</th><td th:text="'৳ ' + ${#numbers.formatDecimal(summary.itemsTotal(), 1, 'COMMA', 2, 'POINT')}">৳ 0.00</td></tr>
+          <tr><th>Shipping</th><td th:text="'৳ ' + ${#numbers.formatDecimal(summary.shippingTotal(), 1, 'COMMA', 2, 'POINT')}">৳ 0.00</td></tr>
+          <tr><th>Parcels</th><td th:text="${summary.parcels()}">1</td></tr>
+        </table>
+        <div class="big-price" th:text="'৳ ' + ${#numbers.formatDecimal(summary.grandTotal(), 1, 'COMMA', 2, 'POINT')}">৳ 0.00</div>
+        <p class="muted small">Weavers from the same district are sent in one parcel, so they share one shipping fee.</p>
+      </section>
+
+      <section class="panel">
+        <h3>Delivery</h3>
+        <form method="post" th:action="@{/checkout}">
+          <label for="address">Delivery address</label>
+          <textarea id="address" name="address" rows="3" minlength="10" maxlength="500" required th:text="${address}"></textarea>
+          <label for="note">Note for the weavers (optional)</label>
+          <textarea id="note" name="note" rows="2" maxlength="500"></textarea>
+          <p><button class="btn btn-block">Place order</button></p>
+        </form>
+      </section>
+    </div>
+  </div>
+</main>
+
+<div th:replace="~{fragments :: footer}"></div>
+</body>
+</html>

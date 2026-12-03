@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('My cart')}"></head>
+<body>
+<div th:replace="~{fragments :: header}"></div>
+
+<main class="container">
+  <p><a class="link-strong" th:href="@{/shop}">← Continue shopping</a></p>
+  <h1 class="page-title">My cart</h1>
+  <p class="lead">Items from different weavers can be bought together. At checkout your order is split into one order per weaver.</p>
+  <div th:replace="~{fragments :: flash}"></div>
+
+  <p th:if="${cart.empty}" class="lead">
+    Your cart is empty. <a class="link-strong" th:href="@{/shop}">Browse the shop</a> or
+    <a class="link-strong" th:href="@{/custom-requests/new}">ask a weaver to make something for you</a>.
+  </p>
+
+  <th:block th:unless="${cart.empty}">
+    <table class="list">
+      <tr><th>Item</th><th>Weaver</th><th>Price</th><th>Quantity</th><th>Total</th><th></th></tr>
+      <tr th:each="i : ${cart.items}">
+        <td>
+          <b th:text="${i.title}">Item</b>
+          <div class="muted small" th:if="${i.custom}">Custom order from an accepted quote</div>
+        </td>
+        <td th:text="${i.weaver.name}">Weaver</td>
+        <td th:text="'৳ ' + ${#numbers.formatDecimal(i.unitPrice, 1, 'COMMA', 2, 'POINT')}">৳ 0.00</td>
+        <td>
+          <form th:unless="${i.custom}" method="post" class="row" th:action="@{/cart/items/{id}/quantity(id=${i.id})}">
+            <div class="shrink"><input type="number" name="quantity" min="1" max="100" th:value="${i.quantity}" style="width:80px"></div>
+            <div class="shrink"><button class="btn btn-small btn-outline">Update</button></div>
+          </form>
+          <span th:if="${i.custom}" th:text="${i.quantity}">1</span>
+        </td>
+        <td><b th:text="'৳ ' + ${#numbers.formatDecimal(i.lineTotal, 1, 'COMMA', 2, 'POINT')}">৳ 0.00</b></td>
+        <td>
+          <form method="post" th:action="@{/cart/items/{id}/remove(id=${i.id})}">
+            <button class="btn btn-danger btn-small">Remove</button>
+          </form>
+        </td>
+      </tr>
+    </table>
+
+    <section class="panel" style="margin-top:24px">
+      <div class="row">
+        <div>
+          <p class="muted small">Items total (shipping is added at checkout)</p>
+          <div class="big-price" th:text="'৳ ' + ${#numbers.formatDecimal(cart.total, 1, 'COMMA', 2, 'POINT')}">৳ 0.00</div>
+        </div>
+        <div class="shrink"><a class="btn" th:href="@{/checkout}">Proceed to checkout</a></div>
+      </div>
+    </section>
+  </th:block>
+</main>
+
+<div th:replace="~{fragments :: footer}"></div>
+</body>
+</html>

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('New custom request')}"></head>
+<body>
+<div th:replace="~{fragments :: header}"></div>
+
+<main class="container narrow">
+  <p><a class="link-strong" th:href="@{/custom-requests}">← Back to custom orders</a></p>
+  <h1 class="page-title">New custom request</h1>
+  <div th:replace="~{fragments :: flash}"></div>
+
+  <section class="panel">
+    <form method="post" th:action="@{/custom-requests}">
+      <label for="title">What do you want made? (short name)</label>
+      <input id="title" name="title" maxlength="120" placeholder="e.g. Wedding Jamdani saree" th:value="${f['title']}" required>
+
+      <label for="description">Design description</label>
+      <textarea id="description" name="description" rows="4" minlength="10" maxlength="1000"
+                placeholder="Motifs, border, size and anything else the weaver should know" required th:text="${f['description']}"></textarea>
+
+      <div class="row">
+        <div><label for="category">Product type</label>
+          <select id="category" name="category" required>
+            <option th:each="c : ${categories}" th:value="${c}" th:text="${c}" th:selected="${c == f['category']}">Saree</option>
+          </select></div>
+        <div><label for="weaveType">Weave / style</label>
+          <input id="weaveType" name="weaveType" maxlength="60" placeholder="Jamdani, Khadi..." th:value="${f['weaveType']}" required></div>
+      </div>
+      <div class="row">
+        <div><label for="color">Colour</label>
+          <input id="color" name="color" maxlength="60" placeholder="e.g. Deep red and gold" th:value="${f['color']}" required></div>
+        <div><label for="material">Material</label>
+          <input id="material" name="material" maxlength="60" placeholder="Cotton, silk, muslin..." th:value="${f['material']}" required></div>
+      </div>
+      <div class="row">
+        <div><label for="quantity">Quantity</label>
+          <input id="quantity" type="number" name="quantity" min="1" max="500" th:value="${f['quantity']} ?: 1" required></div>
+        <div><label for="budget">Total budget (৳)</label>
+          <input id="budget" type="number" name="budget" min="1" step="any" th:value="${f['budget']}" required></div>
+        <div><label for="requiredBy">Needed by</label>
+          <input id="requiredBy" type="date" name="requiredBy" th:attr="min=${minDate}" th:value="${f['requiredBy']}" required></div>
+      </div>
+      <label for="region">Preferred weaver region / district (optional)</label>
+      <input id="region" name="region" maxlength="60" placeholder="e.g. Tangail" th:value="${f['region']}">
+
+      <p><button class="btn">Send request</button></p>
+    </form>
+  </section>
+</main>
+
+<div th:replace="~{fragments :: footer}"></div>
+</body>
+</html>

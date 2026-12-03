@@ -39,9 +39,11 @@ public class DisputeService {
         }
         SubOrder subOrder = null;
         if (subOrderId != null) {
-            // TODO after F10 (Tahmeed) is merged: also check that this sub-order belongs to the logged-in customer.
             subOrder = subOrderRepository.findById(subOrderId)
-                    .orElseThrow(() -> new IllegalArgumentException("We could not find order number " + subOrderId + "."));
+                    .orElseThrow(() -> new IllegalArgumentException("We could not find order number " + subOrderId + " in your orders."));
+            if (subOrder.getOrder() == null || !subOrder.getOrder().getCustomer().getEmail().equalsIgnoreCase(customerEmail)) {
+                throw new IllegalArgumentException("We could not find order number " + subOrderId + " in your orders.");
+            }
         }
         User customer = userRepository.findByEmail(customerEmail).orElseThrow();
         return disputeRepository.save(new Dispute(customer, category, text, subOrder));

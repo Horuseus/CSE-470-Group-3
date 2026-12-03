@@ -18,7 +18,7 @@ public class Loom {
     private Weaver weaver;
 
     
-    @OneToMany(mappedBy = "loom", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "loom")
     private List<SubOrder> jobs = new ArrayList<>();
 
     public Loom() { }

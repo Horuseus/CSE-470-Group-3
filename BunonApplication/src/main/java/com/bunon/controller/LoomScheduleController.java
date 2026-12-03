@@ -99,6 +99,14 @@ public class LoomScheduleController {
             product.setLoom(null);
             productRepository.save(product);
         }
+        for (SubOrder job : new ArrayList<>(loom.getJobs())) {
+            if (job.getOrder() != null) {          // a customer's order must survive; it just leaves this loom
+                job.setLoom(null);
+                subOrderRepository.save(job);
+            } else {
+                subOrderRepository.delete(job);
+            }
+        }
         loomRepository.delete(loom);
         ra.addFlashAttribute("message", "Loom removed.");
         return "redirect:/looms";

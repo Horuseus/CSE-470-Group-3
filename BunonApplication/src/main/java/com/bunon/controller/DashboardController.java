@@ -6,6 +6,8 @@ import com.bunon.model.Role;
 import com.bunon.model.User;
 import com.bunon.model.Weaver;
 import com.bunon.repository.*;
+import com.bunon.model.SubOrder;
+import com.bunon.service.CustomOrderService;
 import com.bunon.service.LoomScheduleService;
 import com.bunon.service.PriceTrackerService;
 import org.springframework.data.domain.Sort;
@@ -34,6 +36,10 @@ public class DashboardController {
     private final DisputeRepository disputeRepository;                        // NEW (F20)
     private final GroupBuyRequestRepository groupBuyRepository;
     private final PriceTrackerService trackerService;
+    private final SubOrderRepository subOrderRepository;
+    private final OrderRepository orderRepository;
+    private final CustomRequestRepository customRequestRepository;
+    private final CustomOrderService customOrderService;
 
     public DashboardController(UserRepository userRepository, WeaverRepository weaverRepository,
                                ProductRepository productRepository, LoomRepository loomRepository,
@@ -42,7 +48,11 @@ public class DashboardController {
                                VerificationApplicationRepository verificationRepository,
                                DisputeRepository disputeRepository,
                                GroupBuyRequestRepository groupBuyRepository,
-                               PriceTrackerService trackerService) {
+                               PriceTrackerService trackerService,
+                               SubOrderRepository subOrderRepository,
+                               OrderRepository orderRepository,
+                               CustomRequestRepository customRequestRepository,
+                               CustomOrderService customOrderService) {
         this.userRepository = userRepository;
         this.weaverRepository = weaverRepository;
         this.productRepository = productRepository;
@@ -53,6 +63,10 @@ public class DashboardController {
         this.disputeRepository = disputeRepository;
         this.groupBuyRepository = groupBuyRepository;
         this.trackerService = trackerService;
+        this.subOrderRepository = subOrderRepository;
+        this.orderRepository = orderRepository;
+        this.customRequestRepository = customRequestRepository;
+        this.customOrderService = customOrderService;
     }
 
     @GetMapping("/dashboard")
@@ -72,6 +86,8 @@ public class DashboardController {
             return "dashboard-coop";
         } else if (user.getRole() == Role.CUSTOMER) {
             model.addAttribute("latest", productRepository.findAll(Sort.by(Sort.Direction.DESC, "id")).stream().limit(8).toList());
+            model.addAttribute("orderCount", orderRepository.countByCustomerId(user.getId()));
+            model.addAttribute("requestCount", customRequestRepository.countByCustomerId(user.getId()));
             return "dashboard-customer";
         } else {
             addAdminNumbers(model);
@@ -99,6 +115,8 @@ public class DashboardController {
         model.addAttribute("pendingHours", pendingHours);
         model.addAttribute("designCount", designRepository.findByWeaverIdOrderByRegisteredOnDesc(weaver.getId()).size());
         model.addAttribute("verificationStatus", weaver.getVerificationStatus());            // NEW (F16)
+        model.addAttribute("activeOrders", subOrderRepository.countByWeaverIdAndStatusNot(weaver.getId(), SubOrder.COMPLETED));
+        model.addAttribute("newRequests", customOrderService.newRequestCount(weaver));
     }
 
     private void addAdminNumbers(Model model) {
@@ -112,5 +130,7 @@ public class DashboardController {
         model.addAttribute("recentUsers", userRepository.findAll(Sort.by(Sort.Direction.DESC, "id")).stream().limit(6).toList());
         model.addAttribute("pendingVerifications", verificationRepository.countByStatus("PENDING"));   // NEW (F16)
         model.addAttribute("openDisputes", disputeRepository.countByStatusNot("RESOLVED"));            // NEW (F20)
+        model.addAttribute("orderCount", orderRepository.count());
+        model.addAttribute("requestCount", customRequestRepository.count());
     }
 }

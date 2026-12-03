@@ -9,5 +9,6 @@ import java.util.*;
  * Method names like findByWeaverId are turned into SQL automatically by Spring.
  */
 public interface SubOrderRepository extends JpaRepository<SubOrder, Long> {
-
+    List<SubOrder> findByWeaverIdOrderByIdDesc(Long weaverId);
+    long countByWeaverIdAndStatusNot(Long weaverId, String status);
 }

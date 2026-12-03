@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Quote requests')}"></head>
+<body>
+<div th:replace="~{fragments :: header}"></div>
+
+<div class="container workspace">
+  <aside th:replace="~{fragments :: weaverSidebar('quotes')}"></aside>
+<main class="workspace-main">
+  <h1 class="page-title">Custom order requests</h1>
+  <p class="lead">Requests from customers that suit your style, region and loom workload. Send a quote and the customer can pick it.</p>
+  <div th:replace="~{fragments :: flash}"></div>
+
+  <p th:if="${#lists.isEmpty(rows)}" class="lead">No open requests match you right now. Make sure you have an active loom and your specialization is filled in.</p>
+  <table class="list" th:unless="${#lists.isEmpty(rows)}">
+    <tr><th>Request</th><th>Qty</th><th>Budget</th><th>Needed by</th><th>Match</th><th>My quote</th><th></th></tr>
+    <tr th:each="row : ${rows}">
+      <td><b th:text="${row.request().title}">Title</b>
+          <div class="muted small" th:text="${row.request().category} + ' · ' + ${row.request().weaveType}">Saree · Jamdani</div></td>
+      <td th:text="${row.request().quantity}">1</td>
+      <td th:text="'৳ ' + ${#numbers.formatDecimal(row.request().budget, 1, 'COMMA', 0, 'POINT')}">৳ 0</td>
+      <td th:text="${#temporals.format(row.request().requiredBy, 'dd MMM yyyy')}">date</td>
+      <td>
+        <span class="badge b-stock" th:if="${row.match() != null}" th:text="${row.match().score()} + '%'">100%</span>
+        <div class="muted small" th:if="${row.match() != null and !row.match().canMeetDeadline()}">Tight on time</div>
+      </td>
+      <td>
+        <span th:if="${row.quote() == null}" class="muted">Not sent</span>
+        <span th:if="${row.quote() != null}" th:text="'৳ ' + ${#numbers.formatDecimal(row.quote().unitPrice, 1, 'COMMA', 2, 'POINT')} + ' each'">৳ 0</span>
+      </td>
+      <td><a class="btn btn-small" th:href="@{/quote-requests/{id}(id=${row.request().id})}"
+             th:text="${row.quote() == null} ? 'Send quote' : 'View'">Send quote</a></td>
+    </tr>
+  </table>
+
+  <div class="section-head"><h2>My sent quotes</h2></div>
+  <p th:if="${#lists.isEmpty(myQuotes)}" class="lead">You have not sent a quote yet.</p>
+  <table class="list" th:unless="${#lists.isEmpty(myQuotes)}">
+    <tr><th>Request</th><th>Price per piece</th><th>Total</th><th>Delivery by</th><th>Status</th></tr>
+    <tr th:each="q : ${myQuotes}">
+      <td th:text="${q.request.title}">Title</td>
+      <td th:text="'৳ ' + ${#numbers.formatDecimal(q.unitPrice, 1, 'COMMA', 2, 'POINT')}">৳ 0.00</td>
+      <td th:text="'৳ ' + ${#numbers.formatDecimal(q.total, 1, 'COMMA', 2, 'POINT')}">৳ 0.00</td>
+      <td th:text="${#temporals.format(q.deliveryDate, 'dd MMM yyyy')}">date</td>
+      <td><span class="badge" th:text="${q.statusLabel}"
+                th:classappend="${q.status == 'ACCEPTED'} ? 'b-stock' : (${q.status == 'DECLINED'} ? 'b-out' : 'b-pre')">Sent</span></td>
+    </tr>
+  </table>
+</main>
+</div>
+
+<div th:replace="~{fragments :: footer}"></div>
+</body>
+</html>
