@@ -1,70 +1,82 @@
 package com.bunon.model;
 
 import jakarta.persistence.*;
-
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
-/** F10: one checkout. It is split into one SubOrder per weaver. */
+/**
+ * F10: The main order created when a customer checks out.
+ * If the customer bought from 3 weavers, this Order contains 3 SubOrders.
+ */
 @Entity
 @Table(name = "orders")
 public class Order {
 
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @ManyToOne
     private User customer;
 
-    private LocalDateTime placedOn;
-
-    @Column(length = 500)
+    // Named "placedOn" to match OrderRepository.findByCustomerIdOrderByPlacedOnDesc
+    private LocalDateTime placedOn = LocalDateTime.now();
     private String deliveryAddress;
-
-    @Column(length = 500)
     private String note;
 
     private double itemsTotal;
     private double shippingTotal;
-    private double grandTotal;
+    private double totalAmount;
 
-    @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "order", cascade = CascadeType.ALL)
     @OrderBy("id")
     private List<SubOrder> subOrders = new ArrayList<>();
 
-    public Order() { }
-
-    public Order(User customer, String deliveryAddress, String note) {
-        this.customer = customer; this.deliveryAddress = deliveryAddress; this.note = note;
-        this.placedOn = LocalDateTime.now();
+    public Order() {
     }
 
+    public Order(User customer, String deliveryAddress, String note) {
+        this.customer = customer;
+        this.deliveryAddress = deliveryAddress;
+        this.note = note;
+    }
+
+    // Sets item cost, shipping cost, and calculates the grand total
     public void setTotals(double itemsTotal, double shippingTotal) {
         this.itemsTotal = Fmt.round2(itemsTotal);
         this.shippingTotal = Fmt.round2(shippingTotal);
-        this.grandTotal = Fmt.round2(itemsTotal + shippingTotal);
+        this.totalAmount = Fmt.round2(itemsTotal + shippingTotal);
     }
 
+    // Checks all child SubOrders to decide the overall order status
     public String getStatus() {
-        boolean allDone = !subOrders.isEmpty();
-        boolean anyStarted = false;
-        for (SubOrder s : subOrders) {
-            if (!SubOrder.COMPLETED.equals(s.getStatus())) allDone = false;
-            if (!SubOrder.PLACED.equals(s.getStatus())) anyStarted = true;
+        if (subOrders.isEmpty()) {
+            return "PLACED";
         }
-        if (allDone) return SubOrder.COMPLETED;
-        return anyStarted ? SubOrder.IN_PRODUCTION : SubOrder.PLACED;
+
+        boolean allCompleted = true;
+        boolean anyInProduction = false;
+
+        for (SubOrder sub : subOrders) {
+            if (!SubOrder.COMPLETED.equals(sub.getStatus())) {
+                allCompleted = false;
+            }
+            if (!SubOrder.PLACED.equals(sub.getStatus())) {
+                anyInProduction = true;
+            }
+        }
+
+        if (allCompleted) {
+            return "COMPLETED";
+        }
+        if (anyInProduction) {
+            return "IN_PRODUCTION";
+        }
+        return "PLACED";
     }
 
-    public String getStatusLabel() {
-        return switch (getStatus()) {
-            case SubOrder.IN_PRODUCTION -> "In production";
-            case SubOrder.COMPLETED -> "Completed";
-            default -> "Placed";
-        };
-    }
-
+    // --- Getters ---
     public Long getId() { return id; }
     public User getCustomer() { return customer; }
     public LocalDateTime getPlacedOn() { return placedOn; }
@@ -72,6 +84,6 @@ public class Order {
     public String getNote() { return note; }
     public double getItemsTotal() { return itemsTotal; }
     public double getShippingTotal() { return shippingTotal; }
-    public double getGrandTotal() { return grandTotal; }
+    public double getTotalAmount() { return totalAmount; }
     public List<SubOrder> getSubOrders() { return subOrders; }
 }

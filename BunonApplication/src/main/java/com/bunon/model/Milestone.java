@@ -1,75 +1,62 @@
 package com.bunon.model;
 
 import jakarta.persistence.*;
-
 import java.time.LocalDateTime;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
 
-/** F8: one production stage of a SubOrder (yarn dyeing, weaving, quality check, packaging). */
+/**
+ * F8: One step in making a handloom order
+ * (Step 1: Yarn Dyeing -> Step 2: Weaving -> Step 3: Quality Check -> Step 4: Packaging).
+ */
 @Entity
 public class Milestone {
 
+    // Status constants used by MilestoneService
     public static final String PENDING = "PENDING";
     public static final String IN_PROGRESS = "IN_PROGRESS";
     public static final String COMPLETED = "COMPLETED";
 
-    public static final List<String> STAGES = List.of("YARN_DYEING", "WEAVING", "QUALITY_CHECK", "PACKAGING");
-
-    public static final Map<String, String> STAGE_LABELS = new LinkedHashMap<>();
-    static {
-        STAGE_LABELS.put("YARN_DYEING", "Yarn dyeing");
-        STAGE_LABELS.put("WEAVING", "Weaving");
-        STAGE_LABELS.put("QUALITY_CHECK", "Quality check");
-        STAGE_LABELS.put("PACKAGING", "Packaging");
-    }
-
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @ManyToOne
     private SubOrder subOrder;
 
+    private int stepOrder;
     private String stage;
-    private int stepNo;
+    private String stageLabel;
     private String status = PENDING;
-
-    @Column(length = 500)
     private String note;
-
     private LocalDateTime updatedOn;
-    private LocalDateTime completedOn;
 
-    public Milestone() { }
-
-    public Milestone(SubOrder subOrder, String stage, int stepNo) {
-        this.subOrder = subOrder; this.stage = stage; this.stepNo = stepNo;
+    public Milestone() {
     }
 
-    public String getStageLabel() { return STAGE_LABELS.getOrDefault(stage, stage); }
-
-    public String getStatusLabel() {
-        return switch (status) {
-            case IN_PROGRESS -> "In progress";
-            case COMPLETED -> "Completed";
-            default -> "Not started";
-        };
+    public Milestone(SubOrder subOrder, int stepOrder, String stage, String stageLabel) {
+        this.subOrder = subOrder;
+        this.stepOrder = stepOrder;
+        this.stage = stage;
+        this.stageLabel = stageLabel;
     }
 
-    public void update(String status, String note) {
-        this.status = status;
-        if (note != null && !note.isBlank()) this.note = note.trim();
+    // Updates the status, saves any note from the weaver, and records the current time
+    public void update(String newStatus, String note) {
+        this.status = newStatus;
+
+        if (note != null && !note.trim().isEmpty()) {
+            this.note = note.trim();
+        }
+
         this.updatedOn = LocalDateTime.now();
-        if (COMPLETED.equals(status)) this.completedOn = this.updatedOn;
     }
 
+    // --- Getters ---
     public Long getId() { return id; }
     public SubOrder getSubOrder() { return subOrder; }
+    public int getStepOrder() { return stepOrder; }
     public String getStage() { return stage; }
-    public int getStepNo() { return stepNo; }
+    public String getStageLabel() { return stageLabel; }
     public String getStatus() { return status; }
     public String getNote() { return note; }
     public LocalDateTime getUpdatedOn() { return updatedOn; }
-    public LocalDateTime getCompletedOn() { return completedOn; }
 }
