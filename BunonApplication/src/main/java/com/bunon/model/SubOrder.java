@@ -1,32 +1,24 @@
 package com.bunon.model;
 
 import jakarta.persistence.*;
-
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * F10: one weaver's part of a customer's order (created when the checkout is split).
- * F8: its milestones show the production progress.
- * F1: when a weaver puts it on a loom, its hours count as loom workload.
- * Plain loom jobs added in F1 have no order and no weaver.
+ * F10, F8 & F1: One weaver's portion of a customer's Order (or a manual job on a Loom).
+ * Holds the weaver's earnings, shipping fee, assigned loom, and 4 production milestones.
  */
 @Entity
 public class SubOrder {
 
+    // Status constants used across services and HTML templates
     public static final String PLACED = "PLACED";
     public static final String IN_PRODUCTION = "IN_PRODUCTION";
     public static final String COMPLETED = "COMPLETED";
 
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-
-    private String title;
-    private int hoursRequired;
-    private boolean done;
-
-    @ManyToOne
-    private Loom loom;
 
     @ManyToOne
     private Order order;
@@ -34,85 +26,108 @@ public class SubOrder {
     @ManyToOne
     private Weaver weaver;
 
+    // Link to a Loom (used by F1 Loom Scheduler and F8 Loom assignment)
+    @ManyToOne
+    private Loom loom;
+
+    private String title;
     private double subtotal;
     private double commission;
     private double weaverShare;
     private double shippingFee;
-    private String status;
+    private int hoursRequired;
+    private String status = PLACED;
+    private boolean done = false;
 
-    @OneToMany(mappedBy = "subOrder", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "subOrder", cascade = CascadeType.ALL)
     @OrderBy("id")
     private List<OrderItem> items = new ArrayList<>();
 
-    @OneToMany(mappedBy = "subOrder", cascade = CascadeType.ALL, orphanRemoval = true)
-    @OrderBy("stepNo")
+    // F8: The 4 sequential production stages for this SubOrder
+    @OneToMany(mappedBy = "subOrder", cascade = CascadeType.ALL)
+    @OrderBy("stepOrder")
     private List<Milestone> milestones = new ArrayList<>();
 
-    public SubOrder() { }
-
-    public SubOrder(String title, int hoursRequired, Loom loom) {
-        this.title = title; this.hoursRequired = hoursRequired; this.loom = loom;
+    public SubOrder() {
     }
 
+    // Constructor 1 (F10): Created during customer checkout when splitting an Order per weaver
     public SubOrder(Order order, Weaver weaver, String title) {
-        this.order = order; this.weaver = weaver; this.title = title; this.status = PLACED;
+        this.order = order;
+        this.weaver = weaver;
+        this.title = title;
     }
 
-    public void createMilestones() {
-        int step = 1;
-        for (String stage : Milestone.STAGES) {
-            milestones.add(new Milestone(this, stage, step++));
+    // Constructor 2 (F1): Created when a weaver adds a manual job directly to a Loom
+    public SubOrder(String title, int hoursRequired, Loom loom) {
+        this.title = title;
+        this.hoursRequired = hoursRequired;
+        this.loom = loom;
+        if (loom != null) {
+            this.weaver = loom.getWeaver();
         }
     }
 
+    // F8: Creates the 4 production stages when a customer order is placed
+    public void createMilestones() {
+        milestones.add(new Milestone(this, 1, "YARN_DYEING", "Yarn Dyeing & Prep"));
+        milestones.add(new Milestone(this, 2, "WEAVING", "Handloom Weaving"));
+        milestones.add(new Milestone(this, 3, "QUALITY_CHECK", "Quality Inspection"));
+        milestones.add(new Milestone(this, 4, "PACKAGING", "Finishing & Packaging"));
+    }
+
+    // F8: Finds the next milestone that has not been completed yet
     public Milestone getNextMilestone() {
         for (Milestone m : milestones) {
             if (!Milestone.COMPLETED.equals(m.getStatus())) {
                 return m;
             }
         }
-        return null;
+        return null; // All stages are completed!
     }
 
-    public int getProgressPercent() {
-        if (milestones.isEmpty()) return 0;
-        int finished = 0;
+    // Counts how many milestones are marked COMPLETED
+    public int getCompletedCount() {
+        int count = 0;
         for (Milestone m : milestones) {
-            if (Milestone.COMPLETED.equals(m.getStatus())) finished++;
+            if (Milestone.COMPLETED.equals(m.getStatus())) {
+                count = count + 1;
+            }
         }
-        return finished * 100 / milestones.size();
+        return count;
     }
 
-    public int getItemCount() {
-        int total = 0;
-        for (OrderItem item : items) total += item.getQuantity();
-        return total;
+    // Calculates percentage (0 to 100) for the progress bar on the screen
+    public int getProgressPercent() {
+        if (milestones.isEmpty()) {
+            return 0;
+        }
+        int completed = getCompletedCount();
+        int total = milestones.size();
+        return (completed * 100) / total;
     }
 
-    public double getTotal() { return Fmt.round2(subtotal + shippingFee); }
-
-    public String getStatus() { return status == null ? PLACED : status; }
-    public void setStatus(String v) { this.status = v; }
-
-    public String getStatusLabel() {
-        return switch (getStatus()) {
-            case IN_PRODUCTION -> "In production";
-            case COMPLETED -> "Completed";
-            default -> "Waiting for the weaver";
-        };
-    }
-
+    // --- Getters and Setters ---
     public Long getId() { return id; }
-    public String getTitle() { return title; }
-    public int getHoursRequired() { return hoursRequired; }   public void setHoursRequired(int v) { this.hoursRequired = v; }
-    public boolean isDone() { return done; }     public void setDone(boolean v) { this.done = v; }
-    public Loom getLoom() { return loom; }       public void setLoom(Loom v) { this.loom = v; }
     public Order getOrder() { return order; }
     public Weaver getWeaver() { return weaver; }
-    public double getSubtotal() { return subtotal; }       public void setSubtotal(double v) { this.subtotal = v; }
-    public double getCommission() { return commission; }   public void setCommission(double v) { this.commission = v; }
-    public double getWeaverShare() { return weaverShare; } public void setWeaverShare(double v) { this.weaverShare = v; }
-    public double getShippingFee() { return shippingFee; } public void setShippingFee(double v) { this.shippingFee = v; }
+    public Loom getLoom() { return loom; }
+    public void setLoom(Loom loom) { this.loom = loom; }
+    public String getTitle() { return title; }
+    public double getSubtotal() { return subtotal; }
+    public void setSubtotal(double subtotal) { this.subtotal = Fmt.round2(subtotal); }
+    public double getCommission() { return commission; }
+    public void setCommission(double commission) { this.commission = Fmt.round2(commission); }
+    public double getWeaverShare() { return weaverShare; }
+    public void setWeaverShare(double weaverShare) { this.weaverShare = Fmt.round2(weaverShare); }
+    public double getShippingFee() { return shippingFee; }
+    public void setShippingFee(double shippingFee) { this.shippingFee = Fmt.round2(shippingFee); }
+    public int getHoursRequired() { return hoursRequired; }
+    public void setHoursRequired(int hoursRequired) { this.hoursRequired = hoursRequired; }
+    public String getStatus() { return status; }
+    public void setStatus(String status) { this.status = status; }
+    public boolean isDone() { return done; }
+    public void setDone(boolean done) { this.done = done; }
     public List<OrderItem> getItems() { return items; }
     public List<Milestone> getMilestones() { return milestones; }
 }
