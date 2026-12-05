@@ -56,24 +56,25 @@ public class CheckoutController {
         return "redirect:/cart";
     }
 
-    // Action: Change the quantity of an item in the cart
-    @PostMapping("/cart/update")
-    public String updateCartItem(@RequestParam Long itemId,
+    // Action: Change the quantity of an item in the cart (matches cart.html)
+    @PostMapping("/cart/items/{id}/quantity")
+    public String updateCartItem(@PathVariable("id") Long itemId,
                                  @RequestParam int quantity,
                                  Principal principal,
                                  RedirectAttributes redirectAttributes) {
         String email = principal.getName();
         try {
             cartService.setQuantity(email, itemId, quantity);
+            redirectAttributes.addFlashAttribute("msg", "Quantity updated.");
         } catch (IllegalArgumentException e) {
             redirectAttributes.addFlashAttribute("err", e.getMessage());
         }
         return "redirect:/cart";
     }
 
-    // Action: Remove an item from the cart
-    @PostMapping("/cart/remove")
-    public String removeCartItem(@RequestParam Long itemId,
+    // Action: Remove an item from the cart (matches cart.html)
+    @PostMapping("/cart/items/{id}/remove")
+    public String removeCartItem(@PathVariable("id") Long itemId,
                                  Principal principal,
                                  RedirectAttributes redirectAttributes) {
         String email = principal.getName();
@@ -103,6 +104,7 @@ public class CheckoutController {
         model.addAttribute("cart", cart);
         model.addAttribute("summary", summary);
         model.addAttribute("user", user);
+        model.addAttribute("commissionPercent", 5);
         return "checkout";
     }
 
