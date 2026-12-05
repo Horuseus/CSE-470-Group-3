@@ -125,9 +125,28 @@ public class SubOrder {
     public int getHoursRequired() { return hoursRequired; }
     public void setHoursRequired(int hoursRequired) { this.hoursRequired = hoursRequired; }
     public String getStatus() { return status; }
+
+    public String getStatusLabel() {
+        if (status == null) return "";
+        return switch (status) {
+            case "PLACED" -> "Placed";
+            case "YARN_PREP" -> "Yarn Preparation";
+            case "WEAVING" -> "Weaving";
+            case "FINISHING" -> "Finishing";
+            case "DISPATCHED" -> "Dispatched";
+            case "COMPLETED" -> "Completed";
+            default -> status.replace('_', ' ');
+        };
+    }
+
     public void setStatus(String status) { this.status = status; }
     public boolean isDone() { return done; }
     public void setDone(boolean done) { this.done = done; }
+
+    public int getItemCount() {
+        return items.size();
+    }
+
     public List<OrderItem> getItems() { return items; }
     public List<Milestone> getMilestones() { return milestones; }
 }

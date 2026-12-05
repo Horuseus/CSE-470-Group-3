@@ -76,6 +76,16 @@ public class Order {
         return "PLACED";
     }
 
+    public String getStatusLabel() {
+        String s = getStatus();
+        return switch (s) {
+            case "PLACED" -> "Placed";
+            case "IN_PRODUCTION" -> "In production";
+            case "COMPLETED" -> "Completed";
+            default -> s.replace('_', ' ');
+        };
+    }
+
     // --- Getters ---
     public Long getId() { return id; }
     public User getCustomer() { return customer; }
@@ -85,5 +95,10 @@ public class Order {
     public double getItemsTotal() { return itemsTotal; }
     public double getShippingTotal() { return shippingTotal; }
     public double getTotalAmount() { return totalAmount; }
+    public double getGrandTotal() { return totalAmount; }
+
     public List<SubOrder> getSubOrders() { return subOrders; }
+
+
+
 }

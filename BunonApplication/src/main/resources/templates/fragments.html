@@ -55,14 +55,14 @@
         <li><a th:href="@{/dashboard}">Dashboard</a></li>
         <li><a th:href="@{/shop}">My Shop</a></li>
         <li><a th:href="@{/quote-requests}">Quote Requests</a></li>
-        <li><a th:href="@{/weaver-orders}">Orders</a></li>
+        <li><a th:href="@{/weaver/orders}">Orders</a></li>
       </th:block>
 
       <th:block sec:authorize="hasRole('COOPERATIVE_MEMBER')">
         <li><a th:href="@{/dashboard}">Dashboard</a></li>
         <li><a th:href="@{/shop}">My Shop</a></li>
         <li><a th:href="@{/quote-requests}">Quote Requests</a></li>
-        <li><a th:href="@{/weaver-orders}">Orders</a></li>
+        <li><a th:href="@{/weaver/orders}">Orders</a></li>
         <li><a th:href="@{/group-buys}">Group Buying</a></li>
         <li><a th:href="@{/price-tracker}">Price Tracker</a></li>
       </th:block>
@@ -113,7 +113,7 @@
     <a th:href="@{/shop}" th:classappend="${active == 'shop'} ? 'active'">🛍 My Shop</a>
     <span class="side-label">Orders</span>
     <a th:href="@{/quote-requests}" th:classappend="${active == 'quotes'} ? 'active'">✉ Quote Requests</a>
-    <a th:href="@{/weaver-orders}" th:classappend="${active == 'orders'} ? 'active'">🧾 Orders &amp; Progress</a>
+    <a th:href="@{/weaver/orders}" th:classappend="${active == 'orders'} ? 'active'">🧾 Orders &amp; Progress</a>
     <span class="side-label">Weaving tools</span>
     <a th:href="@{/looms}" th:classappend="${active == 'looms'} ? 'active'">🧵 Looms</a>
     <a th:href="@{/designs}" th:classappend="${active == 'designs'} ? 'active'">🎨 Designs</a>

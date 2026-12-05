@@ -57,6 +57,21 @@ public class Milestone {
     public String getStage() { return stage; }
     public String getStageLabel() { return stageLabel; }
     public String getStatus() { return status; }
+
+    public int getStepNo() {
+        return stepOrder;
+    }
+
+    public String getStatusLabel() {
+        if (status == null) return "Not started";
+        return switch (status) {
+            case PENDING -> "Not started";
+            case IN_PROGRESS -> "In progress";
+            case COMPLETED -> "Completed";
+            default -> status.replace('_', ' ');
+        };
+    }
+
     public String getNote() { return note; }
     public LocalDateTime getUpdatedOn() { return updatedOn; }
 }

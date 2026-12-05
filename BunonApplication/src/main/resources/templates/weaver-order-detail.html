@@ -7,7 +7,7 @@
 <div class="container workspace">
   <aside th:replace="~{fragments :: weaverSidebar('orders')}"></aside>
 <main class="workspace-main">
-  <p><a class="link-strong" th:href="@{/weaver-orders}">← Back to orders</a></p>
+  <p><a class="link-strong" th:href="@{/weaver/orders}">← Back to orders</a></p>
   <h1 class="page-title" th:text="'Order #' + ${sub.id}">Order</h1>
   <p class="lead" th:text="${sub.title}">Title</p>
   <div th:replace="~{fragments :: flash}"></div>
@@ -16,10 +16,10 @@
     <section class="panel">
       <h3>Order details</h3>
       <table class="kv">
-        <tr><th>Customer</th><td th:text="${sub.order.customer.name}">Customer</td></tr>
-        <tr><th>Phone</th><td th:text="${sub.order.customer.phone}">phone</td></tr>
-        <tr><th>Delivery address</th><td th:text="${sub.order.deliveryAddress}">address</td></tr>
-        <tr th:if="${not #strings.isEmpty(sub.order.note)}"><th>Customer note</th><td th:text="${sub.order.note}">note</td></tr>
+        <tr><th>Customer</th><td th:text="${sub.order?.customer?.name ?: 'Manual Loom Job'}">Customer</td></tr>
+        <tr><th>Phone</th><td th:text="${sub.order?.customer?.phone ?: '—'}">phone</td></tr>
+        <tr><th>Delivery address</th><td th:text="${sub.order?.deliveryAddress ?: '—'}">address</td></tr>
+        <tr th:if="${sub.order != null and not #strings.isEmpty(sub.order.note)}"><th>Customer note</th><td th:text="${sub.order.note}">note</td></tr>
         <tr><th>Items subtotal</th><td th:text="'৳ ' + ${#numbers.formatDecimal(sub.subtotal, 1, 'COMMA', 2, 'POINT')}">৳ 0.00</td></tr>
         <tr><th>Platform commission</th><td th:text="'৳ ' + ${#numbers.formatDecimal(sub.commission, 1, 'COMMA', 2, 'POINT')}">৳ 0.00</td></tr>
         <tr><th>Your share</th><td><b th:text="'৳ ' + ${#numbers.formatDecimal(sub.weaverShare, 1, 'COMMA', 2, 'POINT')}">৳ 0.00</b></td></tr>
@@ -40,7 +40,7 @@
          th:text="'On ' + ${sub.loom.loomType} + ' for ' + ${sub.hoursRequired} + ' hours. Change it below if needed.'">On a loom</p>
       <p class="muted small" th:if="${sub.loom == null}">Put this order on a loom so your workload and finish dates stay accurate.</p>
       <p class="flash err" th:if="${#lists.isEmpty(looms)}">You have no looms yet. <a class="link-strong" th:href="@{/looms}">Add one</a>.</p>
-      <form th:unless="${#lists.isEmpty(looms) or sub.status == 'COMPLETED'}" method="post" th:action="@{/weaver-orders/{id}/loom(id=${sub.id})}">
+      <form th:unless="${#lists.isEmpty(looms) or sub.status == 'COMPLETED'}" method="post" th:action="@{/weaver/orders/{id}/loom(id=${sub.id})}">
         <label for="loomId">Loom</label>
         <select id="loomId" name="loomId">
           <option th:each="l : ${looms}" th:value="${l.id}" th:text="${l.loomType} + ' (' + ${l.weeklyHours} + ' h/week)'"
@@ -64,7 +64,7 @@
               th:classappend="${m.status == 'COMPLETED'} ? 'b-stock' : (${m.status == 'IN_PROGRESS'} ? 'b-pre' : 'b-out')">Not started</span>
         <span class="muted small" th:if="${m.note != null}" th:text="${m.note}">note</span>
         <form th:if="${next != null and next.id == m.id}" method="post" class="row"
-              th:action="@{/weaver-orders/{id}/milestones/{mid}(id=${sub.id}, mid=${m.id})}">
+              th:action="@{/weaver/orders/{id}/milestones/{mid}(id=${sub.id}, mid=${m.id})}">
           <div class="shrink">
             <label>Status</label>
             <select name="status">
