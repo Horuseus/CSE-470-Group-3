@@ -4,6 +4,7 @@ package com.bunon;
 import com.bunon.model.*;
 import com.bunon.repository.*;
 import com.bunon.service.CustomOrderDemoData;
+import com.bunon.service.AnalyticsDemoData;
 import com.bunon.service.DeliveryDemoData; 
 import com.bunon.service.MaterialDemoData;
 
@@ -31,6 +32,7 @@ public class DataSeeder implements CommandLineRunner {
     private final MaterialDemoData materialDemo;
     private final CustomOrderDemoData customOrderDemo;
     private final DeliveryDemoData deliveryDemo; 
+    private final AnalyticsDemoData analyticsDemo;        // F19
 
     public DataSeeder(UserRepository userRepository, WeaverRepository weaverRepository, LoomRepository loomRepository,
                       SubOrderRepository subOrderRepository, ProductRepository productRepository,
@@ -39,7 +41,8 @@ public class DataSeeder implements CommandLineRunner {
                       PasswordEncoder passwordEncoder,
                       VerificationDemoData verificationDemo,
                       MaterialDemoData materialDemo,
-                      CustomOrderDemoData customOrderDemo, DeliveryDemoData deliveryDemo) {
+                      CustomOrderDemoData customOrderDemo, DeliveryDemoData deliveryDemo,
+                      AnalyticsDemoData analyticsDemo) {
 
         this.userRepository = userRepository;
         this.weaverRepository = weaverRepository;
@@ -54,6 +57,7 @@ public class DataSeeder implements CommandLineRunner {
         this.materialDemo = materialDemo;
         this.customOrderDemo = customOrderDemo;
         this.deliveryDemo = deliveryDemo;
+        this.analyticsDemo = analyticsDemo;
    
     }
 
@@ -69,6 +73,7 @@ public class DataSeeder implements CommandLineRunner {
         materialDemo.seed();
         customOrderDemo.seed();
         deliveryDemo.seed();
+        analyticsDemo.seed();  
     }
 
     private void createAccountsAndShop() {
