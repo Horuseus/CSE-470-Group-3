@@ -90,6 +90,7 @@ public class Order {
     public Long getId() { return id; }
     public User getCustomer() { return customer; }
     public LocalDateTime getPlacedOn() { return placedOn; }
+    public void setPlacedOn(LocalDateTime placedOn) { this.placedOn = placedOn; }   // F19
     public String getDeliveryAddress() { return deliveryAddress; }
     public String getNote() { return note; }
     public double getItemsTotal() { return itemsTotal; }

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Deliveries')}"></head>
+<body>
+<div th:replace="~{fragments :: header}"></div>
+
+<main class="container">
+  <p class="eyebrow">Administrator</p>
+  <h1 class="page-title">Deliveries</h1>
+  <p class="lead">Send finished orders with a courier, record the tracking number and watch for late parcels.</p>
+  <div th:replace="~{fragments :: flash}"></div>
+
+  <!-- Delay alerts -->
+  <div class="alert-list" th:unless="${#lists.isEmpty(alerts)}">
+    <div th:each="a : ${alerts}" class="flash"
+         th:classappend="${a.level() == 'LATE'} ? 'err' : (${a.level() == 'DUE_SOON'} ? 'warn' : 'ok')">
+      <span th:text="${a.level() == 'LATE'} ? '⚠ Late: ' : (${a.level() == 'DUE_SOON'} ? '⏰ Due soon: ' : 'ℹ Watch: ')">⚠</span>
+      <span th:text="${a.text()}">alert text</span>
+    </div>
+  </div>
+  <p class="flash ok" th:if="${#lists.isEmpty(alerts)}">No late or risky parcels right now.</p>
+
+  <!-- Dispatch queue -->
+  <section class="panel">
+    <h3>Ready to dispatch</h3>
+    <p th:if="${#lists.isEmpty(ready)}" class="muted">No finished orders are waiting for a courier.</p>
+    <table class="list" th:unless="${#lists.isEmpty(ready)}">
+      <tr><th>Order</th><th>Weaver</th><th>Send to</th><th></th></tr>
+      <tr th:each="s : ${ready}">
+        <td th:text="'#' + ${s.id} + ' ' + ${s.title}">#1 Saree</td>
+        <td th:text="${s.weaver.name} + ', ' + ${s.weaver.district}">Weaver</td>
+        <td th:text="${s.order.deliveryAddress}">address</td>
+        <td><a class="btn btn-small" th:href="@{/admin/shipments/dispatch/{id}(id=${s.id})}">Choose courier</a></td>
+      </tr>
+    </table>
+  </section>
+
+  <!-- Courier record -->
+  <section class="panel">
+    <h3>Courier record on Bunon</h3>
+    <p class="muted small">After 3 delivered parcels a courier's own on-time record replaces the starting estimate.</p>
+    <table class="list">
+      <tr><th>Courier</th><th>Delivered</th><th>On time</th><th>On-time rate</th><th>Parcels on the way</th></tr>
+      <tr th:each="c : ${stats}">
+        <td th:text="${c.courier().name}">Courier</td>
+        <td th:text="${c.delivered()}">0</td>
+        <td th:text="${c.onTime()}">0</td>
+        <td th:text="${c.percent()} + '%' + (${c.delivered() lt 3} ? ' (estimate)' : '')">90%</td>
+        <td th:text="${c.active()}">0</td>
+      </tr>
+    </table>
+  </section>
+
+  <!-- All parcels -->
+  <section class="panel">
+    <h3>All parcels</h3>
+    <p th:if="${#lists.isEmpty(shipments)}" class="muted">No parcels yet.</p>
+    <table class="list" th:unless="${#lists.isEmpty(shipments)}">
+      <tr><th>Order</th><th>Courier</th><th>Tracking</th><th>Sent</th><th>Expected</th><th>Status</th><th>Risk</th><th></th></tr>
+      <tr th:each="s : ${shipments}">
+        <td th:text="'#' + ${s.subOrder.id}">#1</td>
+        <td th:text="${s.courier.name}">Courier</td>
+        <td th:text="${s.trackingNumber}">SB12345</td>
+        <td th:text="${#temporals.format(s.dispatchedOn, 'dd MMM yyyy')}">date</td>
+        <td th:text="${#temporals.format(s.expectedOn, 'dd MMM yyyy')}">date</td>
+        <td>
+          <span class="badge" th:text="${s.statusLabel}"
+                th:classappend="${s.status == 'DELIVERED'} ? 'b-stock' : 'b-pre'">Dispatched</span>
+          <div class="muted small" th:if="${s.delivered}"
+               th:text="'Arrived ' + ${#temporals.format(s.deliveredOn, 'dd MMM yyyy')} + (${s.wasOnTime()} ? ' (on time)' : ' (late)')">arrived</div>
+          <div class="small" th:if="${s.alertLevel(today) == 'LATE'}" style="color:var(--danger);font-weight:700"
+               th:text="${s.daysLate(today)} + ' day(s) late'">late</div>
+        </td>
+        <td><span class="badge" th:text="${s.riskAtDispatch}" th:title="${s.riskReason}"
+                  th:classappend="${s.riskAtDispatch == 'HIGH'} ? 'b-danger' : (${s.riskAtDispatch == 'MEDIUM'} ? 'b-pre' : 'b-stock')">LOW</span></td>
+        <td>
+          <form th:if="${s.status == 'DISPATCHED'}" class="inline" method="post" th:action="@{/admin/shipments/{id}/status(id=${s.id})}">
+            <input type="hidden" name="status" value="IN_TRANSIT">
+            <button class="btn btn-small btn-outline">Mark in transit</button>
+          </form>
+          <form th:unless="${s.delivered}" class="inline" method="post" th:action="@{/admin/shipments/{id}/status(id=${s.id})}">
+            <input type="hidden" name="status" value="DELIVERED">
+            <input type="date" name="deliveredOn" th:value="${today}" th:attr="max=${today},min=${s.dispatchedOn}" required>
+            <button class="btn btn-small">Mark delivered</button>
+          </form>
+        </td>
+      </tr>
+    </table>
+  </section>
+</main>
+
+<div th:replace="~{fragments :: footer}"></div>
+</body>
+</html>

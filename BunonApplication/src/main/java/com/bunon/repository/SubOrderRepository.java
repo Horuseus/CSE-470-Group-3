@@ -11,4 +11,7 @@ import java.util.*;
 public interface SubOrderRepository extends JpaRepository<SubOrder, Long> {
     List<SubOrder> findByWeaverIdOrderByIdDesc(Long weaverId);
     long countByWeaverIdAndStatusNot(Long weaverId, String status);
+    
+    // F18 / F19: customer orders (not manual loom jobs) in a given status
+    List<SubOrder> findByStatusAndOrderIsNotNull(String status);
 }

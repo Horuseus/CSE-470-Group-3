@@ -4,7 +4,10 @@ package com.bunon;
 import com.bunon.model.*;
 import com.bunon.repository.*;
 import com.bunon.service.CustomOrderDemoData;
+import com.bunon.service.AnalyticsDemoData;
+import com.bunon.service.DeliveryDemoData; 
 import com.bunon.service.MaterialDemoData;
+
 import com.bunon.service.PassportService;
 import com.bunon.service.VerificationDemoData;
 import org.springframework.boot.CommandLineRunner;
@@ -28,6 +31,8 @@ public class DataSeeder implements CommandLineRunner {
     private final VerificationDemoData verificationDemo; // NEW
     private final MaterialDemoData materialDemo;
     private final CustomOrderDemoData customOrderDemo;
+    private final DeliveryDemoData deliveryDemo; 
+    private final AnalyticsDemoData analyticsDemo;        // F19
 
     public DataSeeder(UserRepository userRepository, WeaverRepository weaverRepository, LoomRepository loomRepository,
                       SubOrderRepository subOrderRepository, ProductRepository productRepository,
@@ -36,7 +41,8 @@ public class DataSeeder implements CommandLineRunner {
                       PasswordEncoder passwordEncoder,
                       VerificationDemoData verificationDemo,
                       MaterialDemoData materialDemo,
-                      CustomOrderDemoData customOrderDemo) {
+                      CustomOrderDemoData customOrderDemo, DeliveryDemoData deliveryDemo,
+                      AnalyticsDemoData analyticsDemo) {
 
         this.userRepository = userRepository;
         this.weaverRepository = weaverRepository;
@@ -50,6 +56,9 @@ public class DataSeeder implements CommandLineRunner {
         this.verificationDemo = verificationDemo; // NEW
         this.materialDemo = materialDemo;
         this.customOrderDemo = customOrderDemo;
+        this.deliveryDemo = deliveryDemo;
+        this.analyticsDemo = analyticsDemo;
+   
     }
 
     @Override
@@ -63,6 +72,8 @@ public class DataSeeder implements CommandLineRunner {
         verificationDemo.seed(); // NEW
         materialDemo.seed();
         customOrderDemo.seed();
+        deliveryDemo.seed();
+        analyticsDemo.seed();  
     }
 
     private void createAccountsAndShop() {

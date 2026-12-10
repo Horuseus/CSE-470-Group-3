@@ -10,6 +10,7 @@ import com.bunon.model.SubOrder;
 import com.bunon.service.CustomOrderService;
 import com.bunon.service.LoomScheduleService;
 import com.bunon.service.PriceTrackerService;
+import com.bunon.service.ShipmentService;
 import org.springframework.data.domain.Sort;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
@@ -40,6 +41,7 @@ public class DashboardController {
     private final OrderRepository orderRepository;
     private final CustomRequestRepository customRequestRepository;
     private final CustomOrderService customOrderService;
+    private final ShipmentService shipmentService;                            // NEW (F18)
 
     public DashboardController(UserRepository userRepository, WeaverRepository weaverRepository,
                                ProductRepository productRepository, LoomRepository loomRepository,
@@ -52,7 +54,7 @@ public class DashboardController {
                                SubOrderRepository subOrderRepository,
                                OrderRepository orderRepository,
                                CustomRequestRepository customRequestRepository,
-                               CustomOrderService customOrderService) {
+                               CustomOrderService customOrderService, ShipmentService shipmentService) {
         this.userRepository = userRepository;
         this.weaverRepository = weaverRepository;
         this.productRepository = productRepository;
@@ -67,6 +69,7 @@ public class DashboardController {
         this.orderRepository = orderRepository;
         this.customRequestRepository = customRequestRepository;
         this.customOrderService = customOrderService;
+        this.shipmentService = shipmentService;
     }
 
     @GetMapping("/dashboard")
@@ -132,5 +135,7 @@ public class DashboardController {
         model.addAttribute("openDisputes", disputeRepository.countByStatusNot("RESOLVED"));            // NEW (F20)
         model.addAttribute("orderCount", orderRepository.count());
         model.addAttribute("requestCount", customRequestRepository.count());
+        model.addAttribute("readyToShip", shipmentService.readyToDispatch().size());     // NEW (F18)
+        model.addAttribute("lateParcels", shipmentService.alertCount());                   // NEW (F18)
     }
 }

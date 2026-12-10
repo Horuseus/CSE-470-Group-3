@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Income impact')}"></head>
+<body>
+<div th:replace="~{fragments :: header}"></div>
+
+<main class="container">
+  <p class="eyebrow">Administrator</p>
+  <h1 class="page-title">Weaver income impact</h1>
+  <p class="lead">How much more weavers earn through Bunon than they would through a middleman, with sales, popular products and seasonal demand.
+    Only finished customer orders are counted, grouped by the date they were placed.</p>
+  <div th:replace="~{fragments :: flash}"></div>
+
+  <!-- Period -->
+  <section class="panel">
+    <form method="get" th:action="@{/admin/analytics}" class="row">
+      <div><label for="from">From</label><input id="from" type="date" name="from" th:value="${from}" th:attr="max=${today}" required></div>
+      <div><label for="to">To</label><input id="to" type="date" name="to" th:value="${to}" th:attr="max=${today}" required></div>
+      <div class="shrink"><button class="btn">Show</button></div>
+    </form>
+  </section>
+
+  <!-- Headline numbers -->
+  <div class="stats">
+    <div class="stat"><span>Finished orders</span><b th:text="${analysis.totals().orders()}">0</b></div>
+    <div class="stat"><span>Total sales</span><b th:text="'৳ ' + ${#numbers.formatDecimal(analysis.totals().sales(), 1, 'COMMA', 0, 'POINT')}">৳ 0</b></div>
+    <div class="stat"><span>Weavers received (Bunon)</span><b th:text="'৳ ' + ${#numbers.formatDecimal(analysis.totals().bunon(), 1, 'COMMA', 0, 'POINT')}">৳ 0</b></div>
+    <div class="stat stat-good"><span>Extra vs middleman</span>
+      <b th:text="'+৳ ' + ${#numbers.formatDecimal(analysis.totals().gain(), 1, 'COMMA', 0, 'POINT')}">+৳ 0</b>
+      <span th:text="'+' + ${analysis.totals().gainPercent()} + '% more than a middleman would pay'">+0%</span></div>
+  </div>
+  <p class="muted small" th:text="'Peak month: ' + ${analysis.peakMonth()} + ' · Best seller: ' + ${analysis.topProduct()}">Peak</p>
+
+  <p th:if="${analysis.totals().orders() == 0}" class="flash">There are no finished orders in this period yet.</p>
+
+  <!-- By region -->
+  <section class="panel">
+    <h3>By region</h3>
+    <p class="muted small">"Middleman would pay" = items total × (1 − middleman share). The share for each region is set below.</p>
+    <table class="list">
+      <tr><th>Region</th><th>Middleman share</th><th>Orders</th><th>Sales</th><th>Via Bunon</th><th>Via middleman</th><th>Extra</th><th>Gain</th></tr>
+      <tr th:each="r : ${analysis.regions()}">
+        <td th:text="${r.district()}">Tangail</td>
+        <td th:text="${r.margin()} + '%'">30%</td>
+        <td th:text="${r.orders()}">0</td>
+        <td th:text="'৳ ' + ${#numbers.formatDecimal(r.sales(), 1, 'COMMA', 0, 'POINT')}">৳ 0</td>
+        <td th:text="'৳ ' + ${#numbers.formatDecimal(r.bunon(), 1, 'COMMA', 0, 'POINT')}">৳ 0</td>
+        <td th:text="'৳ ' + ${#numbers.formatDecimal(r.middleman(), 1, 'COMMA', 0, 'POINT')}">৳ 0</td>
+        <td class="gain-up" th:text="'+৳ ' + ${#numbers.formatDecimal(r.gain(), 1, 'COMMA', 0, 'POINT')}">+৳ 0</td>
+        <td th:text="'+' + ${r.gainPercent()} + '%'">+0%</td>
+      </tr>
+    </table>
+  </section>
+
+  <!-- By weaver -->
+  <section class="panel">
+    <h3>By weaver</h3>
+    <table class="list">
+      <tr><th>Weaver</th><th>Region</th><th>Orders</th><th>Sales</th><th>Via Bunon</th><th>Via middleman</th><th>Extra</th></tr>
+      <tr th:each="w : ${analysis.weavers()}">
+        <td th:text="${w.weaver().name}">Weaver</td>
+        <td th:text="${w.weaver().district}">District</td>
+        <td th:text="${w.orders()}">0</td>
+        <td th:text="'৳ ' + ${#numbers.formatDecimal(w.sales(), 1, 'COMMA', 0, 'POINT')}">৳ 0</td>
+        <td th:text="'৳ ' + ${#numbers.formatDecimal(w.bunon(), 1, 'COMMA', 0, 'POINT')}">৳ 0</td>
+        <td th:text="'৳ ' + ${#numbers.formatDecimal(w.middleman(), 1, 'COMMA', 0, 'POINT')}">৳ 0</td>
+        <td class="gain-up" th:text="'+৳ ' + ${#numbers.formatDecimal(w.gain(), 1, 'COMMA', 0, 'POINT')} + ' (+' + ${w.gainPercent()} + '%)'">+৳ 0</td>
+      </tr>
+    </table>
+  </section>
+
+  <div class="grid-2">
+    <!-- Seasonal demand -->
+    <section class="panel">
+      <h3>Seasonal demand</h3>
+      <p class="muted small">Sales per month. The orange bar is the busiest month.</p>
+      <table class="list">
+        <tr><th>Month</th><th>Orders</th><th>Sales</th><th></th></tr>
+        <tr th:each="m : ${analysis.months()}">
+          <td th:text="${m.label()}">Jan 2026</td>
+          <td th:text="${m.orders()}">0</td>
+          <td th:text="'৳ ' + ${#numbers.formatDecimal(m.sales(), 1, 'COMMA', 0, 'POINT')}">৳ 0</td>
+          <td><div class="hbar" th:classappend="${m.peak()} ? 'peak'"><span th:style="'width:' + ${m.percentOfPeak()} + '%'"></span></div></td>
+        </tr>
+      </table>
+    </section>
+
+    <!-- Popular products -->
+    <section class="panel">
+      <h3>Popular products</h3>
+      <p class="muted small">Top 5 by number sold.</p>
+      <p th:if="${#lists.isEmpty(analysis.products())}" class="muted">No sales in this period.</p>
+      <table class="list" th:unless="${#lists.isEmpty(analysis.products())}">
+        <tr><th>Product</th><th>Sold</th><th>Revenue</th><th></th></tr>
+        <tr th:each="p : ${analysis.products()}">
+          <td th:text="${p.title()}">Product</td>
+          <td th:text="${p.quantity()}">0</td>
+          <td th:text="'৳ ' + ${#numbers.formatDecimal(p.revenue(), 1, 'COMMA', 0, 'POINT')}">৳ 0</td>
+          <td><div class="hbar gain"><span th:style="'width:' + ${p.percentOfTop()} + '%'"></span></div></td>
+        </tr>
+      </table>
+    </section>
+  </div>
+
+  <div class="grid-2">
+    <!-- Baseline -->
+    <section class="panel">
+      <h3>Middleman baseline</h3>
+      <p class="muted small" th:text="'There is no official figure, so you decide what share of the price a middleman keeps. Regions without a value use the default (' + ${defaultMargin} + '%).'">info</p>
+      <table class="list" th:unless="${#lists.isEmpty(baselines)}">
+        <tr><th>Region</th><th>Middleman share</th><th>Updated</th></tr>
+        <tr th:each="b : ${baselines}">
+          <td th:text="${b.defaultRegion} ? 'All regions (default)' : ${b.district}">ALL</td>
+          <td th:text="${b.middlemanMarginPercent} + '%'">30%</td>
+          <td th:text="${#temporals.format(b.updatedOn, 'dd MMM yyyy')} + ' by ' + ${b.updatedBy.name}">date</td>
+        </tr>
+      </table>
+      <form method="post" th:action="@{/admin/analytics/baseline}">
+        <label for="district">Region</label>
+        <select id="district" name="district" required>
+          <option th:each="d : ${districts}" th:value="${d}" th:text="${d == 'ALL'} ? 'All regions (default)' : ${d}">ALL</option>
+        </select>
+        <label for="marginPercent">Middleman share of the price (%)</label>
+        <input id="marginPercent" type="number" name="marginPercent" min="5" max="80" step="0.5" required>
+        <p><button class="btn">Save baseline</button></p>
+      </form>
+    </section>
+
+    <!-- Saved reports -->
+    <section class="panel">
+      <h3>Save this report</h3>
+      <form method="post" th:action="@{/admin/analytics/reports}">
+        <input type="hidden" name="from" th:value="${from}">
+        <input type="hidden" name="to" th:value="${to}">
+        <label for="notes">Note (optional)</label>
+        <textarea id="notes" name="notes" rows="2" maxlength="300" placeholder="e.g. Before the Eid campaign"></textarea>
+        <p><button class="btn btn-accent">Save snapshot</button></p>
+      </form>
+      <h3 style="margin-top:20px">Saved reports</h3>
+      <p th:if="${#lists.isEmpty(reports)}" class="muted">No saved reports yet.</p>
+      <table class="list" th:unless="${#lists.isEmpty(reports)}">
+        <tr><th>Period</th><th>Orders</th><th>Extra earned</th><th>Saved</th></tr>
+        <tr th:each="r : ${reports}">
+          <td>
+            <span th:text="${#temporals.format(r.periodFrom, 'dd MMM yyyy')} + ' – ' + ${#temporals.format(r.periodTo, 'dd MMM yyyy')}">period</span>
+            <div class="muted small" th:if="${not #strings.isEmpty(r.notes)}" th:text="${r.notes}">note</div>
+            <div class="muted small" th:text="'Peak: ' + ${r.peakMonth} + ' · Best seller: ' + ${r.topProduct}">peak</div>
+          </td>
+          <td th:text="${r.orderCount}">0</td>
+          <td class="gain-up" th:text="'+৳ ' + ${#numbers.formatDecimal(r.extraEarned, 1, 'COMMA', 0, 'POINT')} + ' (+' + ${r.gainPercent} + '%)'">+৳ 0</td>
+          <td th:text="${#temporals.format(r.generatedOn, 'dd MMM yyyy')} + ' by ' + ${r.generatedBy.name}">date</td>
+        </tr>
+      </table>
+    </section>
+  </div>
+</main>
+
+<div th:replace="~{fragments :: footer}"></div>
+</body>
+</html>

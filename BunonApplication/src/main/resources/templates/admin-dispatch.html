@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Dispatch order')}"></head>
+<body>
+<div th:replace="~{fragments :: header}"></div>
+
+<main class="container narrow">
+  <p><a class="link-strong" th:href="@{/admin/shipments}">← Back to deliveries</a></p>
+  <h1 class="page-title" th:text="'Dispatch order #' + ${sub.id}">Dispatch order</h1>
+  <p class="lead" th:text="${sub.title}">Title</p>
+  <div th:replace="~{fragments :: flash}"></div>
+
+  <section class="panel">
+    <h3>Route</h3>
+    <table class="kv">
+      <tr><th>From (weaver)</th><td th:text="${sub.weaver.name} + ', ' + ${sub.weaver.district}">Weaver</td></tr>
+      <tr><th>To (customer)</th><td th:text="${sub.order.deliveryAddress}">address</td></tr>
+      <tr><th>Customer</th><td th:text="${sub.order.customer.name} + ' · ' + ${sub.order.customer.phone}">customer</td></tr>
+    </table>
+    <p class="muted small" th:if="${advice.destination() == null}">
+      We could not tell the delivery district from the address, so courier coverage was not checked for the destination.
+    </p>
+    <p class="muted small" th:if="${advice.destination() != null}"
+       th:text="'Detected route: ' + ${advice.origin() != null ? advice.origin() : 'unknown'} + ' → ' + ${advice.destination()}">route</p>
+  </section>
+
+  <h2>Recommended couriers</h2>
+  <p class="muted small">Score out of 100: coverage (30) + on-time record (40) + speed (15) + price (15).</p>
+
+  <section class="panel" th:each="r, st : ${advice.options()}" th:classappend="${st.first} ? 'rec-best'">
+    <div class="request-head">
+      <b th:text="${r.courier().name}">Courier</b>
+      <span>
+        <span class="badge b-stock" th:if="${st.first}">Best choice</span>
+        <span class="badge" th:text="'Delay risk: ' + ${r.risk()}"
+              th:classappend="${r.risk() == 'HIGH'} ? 'b-danger' : (${r.risk() == 'MEDIUM'} ? 'b-pre' : 'b-stock')">LOW</span>
+      </span>
+    </div>
+    <p><span class="score" th:text="${r.score()}">90</span> <span class="muted">/ 100</span></p>
+    <p class="small" th:text="'৳ ' + ${#numbers.formatDecimal(r.fee(), 1, 'COMMA', 0, 'POINT')} + ' · about ' + ${r.expectedDays()} + ' days · '
+        + ${r.onTimePercent()} + '% on time ' + (${r.usesHistory()} ? '(from ' + ${r.historyCount()} + ' Bunon deliveries)' : '(starting estimate)')">details</p>
+    <p class="muted small" th:text="${r.reason()}">reason</p>
+
+    <form method="post" th:action="@{/admin/shipments}">
+      <input type="hidden" name="subOrderId" th:value="${sub.id}">
+      <input type="hidden" name="courierId" th:value="${r.courier().id}">
+      <div class="row">
+        <div>
+          <label th:for="'t' + ${r.courier().id}">Tracking number</label>
+          <input th:id="'t' + ${r.courier().id}" name="trackingNumber" minlength="5" maxlength="30" pattern="[A-Za-z0-9-]{5,30}"
+                 placeholder="e.g. SB-204518" required>
+        </div>
+        <div>
+          <label th:for="'d' + ${r.courier().id}">Dispatch date</label>
+          <input th:id="'d' + ${r.courier().id}" type="date" name="dispatchedOn" th:value="${today}" th:attr="max=${today}" required>
+        </div>
+        <div class="shrink"><button class="btn" th:classappend="${!st.first} ? 'btn-outline'">Send with this courier</button></div>
+      </div>
+    </form>
+  </section>
+</main>
+
+<div th:replace="~{fragments :: footer}"></div>
+</body>
+</html>

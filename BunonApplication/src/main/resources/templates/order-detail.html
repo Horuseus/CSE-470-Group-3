@@ -48,9 +48,27 @@
         <span class="muted small" th:if="${m.note != null}" th:text="${m.note}">note</span>
         <span class="muted small" th:if="${m.updatedOn != null}" th:text="${#temporals.format(m.updatedOn, 'dd MMM yyyy')}">date</span>
       </li>
+    
     </ol>
+
+    <!-- F18: delivery tracking, filled in by the administrator when the parcel is sent -->
+    <div th:with="ship=${@shipmentService.find(so.id)}">
+      <h3>Delivery</h3>
+      <p class="muted small" th:if="${ship == null}"
+         th:text="${so.status == 'COMPLETED'} ? 'Your order is finished and waiting for a courier.' : 'Delivery starts once all production stages are finished.'">Waiting</p>
+      <table class="kv" th:if="${ship != null}">
+        <tr><th>Courier</th><td th:text="${ship.courier.name}">Courier</td></tr>
+        <tr><th>Tracking number</th><td><b th:text="${ship.trackingNumber}">SB123</b></td></tr>
+        <tr><th>Status</th><td><span class="badge" th:text="${ship.statusLabel}" th:classappend="${ship.status == 'DELIVERED'} ? 'b-stock' : 'b-pre'">Dispatched</span></td></tr>
+        <tr><th>Sent</th><td th:text="${#temporals.format(ship.dispatchedOn, 'dd MMM yyyy')}">date</td></tr>
+        <tr th:if="${!ship.delivered}"><th>Expected</th><td th:text="${#temporals.format(ship.expectedOn, 'dd MMM yyyy')}">date</td></tr>
+        <tr th:if="${ship.delivered}"><th>Delivered</th><td th:text="${#temporals.format(ship.deliveredOn, 'dd MMM yyyy')}">date</td></tr>
+      </table>
+    </div>
+
     <p><a class="btn btn-outline btn-small" th:href="@{/disputes}">Report a problem with order #<span th:text="${so.id}">1</span></a></p>
   </section>
+
 </main>
 
 <div th:replace="~{fragments :: footer}"></div>
