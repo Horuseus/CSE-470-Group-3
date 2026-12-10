@@ -429,3 +429,12 @@ button, .menu a, .side nav a, .role-card, .chip {
 .alert-list .flash { margin-bottom: 0; }
 .rec-best { border: 2px solid var(--success); }
 .score { font-size: 28px; font-weight: 800; color: var(--primary-dark); letter-spacing: -.03em; }
+
+/* ---------- Income impact analyzer (F19) ---------- */
+.hbar { background: var(--line); border-radius: 99px; height: 14px; overflow: hidden; min-width: 90px; }
+.hbar > span { display: block; height: 100%; background: var(--primary-light); border-radius: 99px; }
+.hbar.peak > span { background: var(--accent); }
+.hbar.gain > span { background: var(--success); }
+.gain-up { color: var(--success); font-weight: 800; }
+.stat-good { background: var(--success-soft); border-color: #B7E4CB; }
+.stat-good b { color: var(--success); }
