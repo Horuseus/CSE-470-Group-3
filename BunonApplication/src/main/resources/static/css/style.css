@@ -421,3 +421,11 @@ button, .menu a, .side nav a, .role-card, .chip {
 .progress-steps.stack { grid-template-columns: 1fr; }
 @media (max-width: 900px) { .progress-steps { grid-template-columns: repeat(2, 1fr); } .progress-steps.stack { grid-template-columns: 1fr; } }
 @media (max-width: 560px) { .progress-steps { grid-template-columns: 1fr; } }
+
+/* ---------- Deliveries and delay alerts (F18) ---------- */
+.flash.warn { background: var(--accent-soft); color: var(--accent-dark); }
+.b-danger { background: var(--danger-soft); color: var(--danger); }
+.alert-list { display: grid; gap: 8px; margin-bottom: 24px; }
+.alert-list .flash { margin-bottom: 0; }
+.rec-best { border: 2px solid var(--success); }
+.score { font-size: 28px; font-weight: 800; color: var(--primary-dark); letter-spacing: -.03em; }
