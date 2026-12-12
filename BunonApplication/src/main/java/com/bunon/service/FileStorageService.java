@@ -10,12 +10,11 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.UUID;
 
-/** Saves uploaded pictures into the "uploads" folder and gives back the new file name. */
 @Service
 public class FileStorageService {
 
     private final Path uploadDir;
-    private final Path privateDir;      // NEW: NID photos. NOT served at /uploads/**
+    private final Path privateDir;
 
     public FileStorageService(@Value("${bunon.upload-dir}") String dir,
                               @Value("${bunon.private-dir:private-uploads}") String privateDirName) throws IOException {
@@ -29,9 +28,16 @@ public class FileStorageService {
         return store(file, uploadDir);
     }
 
-    /** For sensitive files (NID photos). Only an administrator endpoint may read them back. */
     public String savePrivate(MultipartFile file) throws IOException {
         return store(file, privateDir);
+    }
+
+    public Path publicPath(String fileName) {
+        Path path = uploadDir.resolve(fileName).normalize();
+        if (!path.startsWith(uploadDir)) {
+            throw new IllegalArgumentException("Invalid file name.");
+        }
+        return path;
     }
 
     public Path privatePath(String fileName) {
@@ -42,13 +48,23 @@ public class FileStorageService {
         return path;
     }
 
+    public void delete(String fileName) {
+        if (fileName == null || fileName.isBlank()) {
+            return;
+        }
+        try {
+            Files.deleteIfExists(publicPath(fileName));
+        } catch (Exception ignored) {
+        }
+    }
+
     private String store(MultipartFile file, Path dir) throws IOException {
         String original = file.getOriginalFilename() == null ? "" : file.getOriginalFilename().toLowerCase();
         String ext = original.contains(".") ? original.substring(original.lastIndexOf('.')) : "";
         if (!ext.matches("\\.(jpg|jpeg|png|gif)")) {
             throw new IOException("Please upload a JPG, PNG or GIF picture.");
         }
-        String newName = UUID.randomUUID() + ext;        // random name so files never clash
+        String newName = UUID.randomUUID() + ext;
         Files.copy(file.getInputStream(), dir.resolve(newName));
         return newName;
     }

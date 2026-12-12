@@ -24,6 +24,18 @@ mvn spring-boot:run
 
 Requires Java 17+, MySQL 8, and Python 3.10+ (for the FastAPI service).
 
+### AI similarity service (optional)
+
+The design registry works without it, but the AI check needs the FastAPI service running:
+
+```bash
+cd ai-service
+pip install -r requirements.txt
+uvicorn main:app --port 8000
+```
+
+See `ai-service/README.md` for details.
+
 ## Team (CSE470, Section 02)
 
 - MD. Fahim Abdullah Kayfe Khan (24101232)

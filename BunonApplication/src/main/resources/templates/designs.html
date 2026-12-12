@@ -10,6 +10,7 @@
   <h1 class="page-title">Design and motif registry</h1>
   <p class="lead">Register your original design with a date stamp. New uploads are compared with every registered design and look-alikes are flagged.</p>
   <div th:replace="~{fragments :: flash}"></div>
+  <p class="muted small"><span class="badge" th:text="${aiStatus.label}" th:classappend="${aiStatus.online} ? 'b-stock' : 'b-out'">AI similarity</span></p>
 
   <div class="grid-2">
     <section class="panel">
@@ -51,12 +52,20 @@
   <div class="section-head"><h2>Registered designs</h2></div>
   <p th:if="${#lists.isEmpty(designs)}" class="lead">No designs registered yet.</p>
   <div class="products">
-    <div class="pcard" th:each="d : ${designs}">
+    <div class="pcard" th:each="d : ${designs}" th:with="usedCount=${productCounts[d.id] ?: 0}">
       <div class="img"><img th:src="@{'/uploads/' + ${d.motifImage}}" th:alt="${d.title}"></div>
       <div class="body">
         <b th:text="${d.title}">Design</b>
         <div class="muted" th:text="'by ' + ${d.weaver.name}">by Weaver</div>
         <div class="muted small" th:text="'Registered ' + ${#temporals.format(d.registeredOn, 'dd MMM yyyy HH:mm')}">date</div>
+        <div class="muted small" th:if="${usedCount > 0}"
+             th:text="'Assigned to ' + ${usedCount} + (${usedCount == 1} ? ' product' : ' products')">Assigned</div>
+        <form th:if="${d.weaver.id == currentWeaverId}" method="post"
+              th:action="@{/designs/{id}/delete(id=${d.id})}"
+              onsubmit="return confirm('Remove this design? Any assigned products will be unlinked.');"
+              style="margin-top: 8px;">
+          <button class="btn btn-danger btn-small">Remove design</button>
+        </form>
       </div>
     </div>
   </div>

@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Revenue Ledger')}"></head>
+<body>
+<div th:replace="~{fragments :: header}"></div>
+
+<div class="container workspace">
+  <aside th:replace="~{fragments :: weaverSidebar('ledger')}"></aside>
+<main class="workspace-main">
+  <p class="eyebrow">Cooperative</p>
+  <h1 class="page-title">Revenue sharing ledger</h1>
+  <p class="lead">Record what the cooperative earns, spends and collects from members. When you are ready, share the surplus between members.</p>
+  <div th:replace="~{fragments :: flash}"></div>
+
+  <div class="stats">
+    <div class="stat stat-accent"><span>Fund balance</span><b th:text="${summary.fundLabel()}">৳ 0.00</b></div>
+    <div class="stat"><span>Open income</span><b th:text="${summary.openIncomeLabel()}">৳ 0.00</b></div>
+    <div class="stat"><span>Open expenses</span><b th:text="${summary.openExpensesLabel()}">৳ 0.00</b></div>
+    <div class="stat"><span>Surplus to share</span><b th:text="${summary.surplusLabel()}">৳ 0.00</b></div>
+    <div class="stat"><span>You have received</span><b th:text="${myReceivedLabel}">৳ 0.00</b></div>
+  </div>
+
+  <div class="grid-2">
+    <section class="panel">
+      <h3>Record an entry</h3>
+      <form method="post" th:action="@{/ledger/entries}">
+        <div class="row">
+          <div>
+            <label for="leType">Type</label>
+            <select id="leType" name="type" required>
+              <option th:each="t : ${typeLabels}" th:value="${t.key}" th:text="${t.value}">Income</option>
+            </select>
+          </div>
+          <div>
+            <label for="leDate">Date</label>
+            <input id="leDate" type="date" name="entryDate" th:value="${today}" th:attr="max=${today}" required>
+          </div>
+        </div>
+        <div class="row">
+          <div>
+            <label for="leCategory">Category</label>
+            <input id="leCategory" name="category" list="leCategories" maxlength="60" placeholder="Product sales" required>
+            <datalist id="leCategories"><option th:each="c : ${categories}" th:value="${c}"></option></datalist>
+          </div>
+          <div>
+            <label for="leAmount">Amount (Taka)</label>
+            <input id="leAmount" type="number" name="amount" min="0.01" max="99999999.99" step="0.01" required>
+          </div>
+        </div>
+        <label for="leMember">Paid in by (contributions only)</label>
+        <select id="leMember" name="memberId">
+          <option th:each="m : ${members}" th:value="${m.id}" th:text="${m.name}" th:selected="${m.id == member.id}">Karim</option>
+        </select>
+        <label for="leNote">Note (optional)</label>
+        <input id="leNote" name="description" maxlength="200" placeholder="What was this for?">
+        <p><button class="btn">Add to ledger</button></p>
+      </form>
+    </section>
+
+    <section class="panel">
+      <h3>Share the revenue</h3>
+      <p class="muted small">
+        Only entries that have not been shared yet are counted. A share-out locks them.
+        The surplus is open income minus open expenses.
+      </p>
+      <form method="post" th:action="@{/ledger/distributions}">
+        <label for="rdMethod">How to share</label>
+        <select id="rdMethod" name="method" required>
+          <option th:each="m : ${methodLabels}" th:value="${m.key}" th:text="${m.value}">Equal shares</option>
+        </select>
+        <label for="rdReserve" th:text="'Keep in the fund as a reserve (0 to ' + ${maxReserve} + '%)'">Reserve</label>
+        <input id="rdReserve" type="number" name="reservePercent" min="0" th:max="${maxReserve}" step="1" value="10" required>
+        <label for="rdNote">Note (optional)</label>
+        <input id="rdNote" name="note" maxlength="300" placeholder="For example: November sales">
+        <p>
+          <button class="btn btn-accent" th:disabled="${not summary.canShare()}">Share the surplus</button>
+          <span class="muted small" th:if="${not summary.canShare()}"> Nothing to share until open income is more than open expenses.</span>
+        </p>
+      </form>
+    </section>
+  </div>
+
+  <div class="section-head"><h2>Member stakes</h2></div>
+  <table class="list">
+    <tr><th>Member</th><th>Contributed</th><th>Stake</th><th>Received so far</th></tr>
+    <tr th:each="s : ${stakes}">
+      <td><span th:text="${s.member().name}">Karim</span> <span class="badge b-stock" th:if="${s.member().id == member.id}">You</span></td>
+      <td th:text="${s.contributedLabel()}">৳ 0.00</td>
+      <td th:text="${s.percentLabel()}">0%</td>
+      <td th:text="${s.receivedLabel()}">৳ 0.00</td>
+    </tr>
+  </table>
+
+  <div class="section-head"><h2>Ledger entries</h2></div>
+  <p th:if="${#lists.isEmpty(rows)}" class="lead">No entries yet. Record the first one above.</p>
+  <table class="list" th:unless="${#lists.isEmpty(rows)}">
+    <tr><th>Date</th><th>Type</th><th>Category</th><th>Note</th><th>Amount</th><th>Status</th><th></th></tr>
+    <tr th:each="row : ${rows}" th:with="e=${row.entry()}">
+      <td th:text="${#temporals.format(e.entryDate, 'dd MMM yyyy')}">01 Dec 2026</td>
+      <td>
+        <span class="badge" th:text="${e.typeLabel}"
+              th:classappend="${e.type == 'EXPENSE'} ? 'b-pre' : 'b-stock'">Income</span>
+      </td>
+      <td th:text="${e.category}">Product sales</td>
+      <td>
+        <span th:text="${e.description}">note</span>
+        <span class="muted small" th:if="${e.member != null}" th:text="'from ' + ${e.member.name}">from Karim</span>
+      </td>
+      <td th:text="${e.amountLabel}">+ ৳ 0.00</td>
+      <td>
+        <span class="badge b-out" th:if="${e.settled}">Shared</span>
+        <span class="badge b-pre" th:unless="${e.settled}">Open</span>
+      </td>
+      <td>
+        <form method="post" th:if="${row.canDelete()}" th:action="@{/ledger/entries/{id}/delete(id=${e.id})}">
+          <button class="btn btn-danger btn-small">Remove</button>
+        </form>
+      </td>
+    </tr>
+  </table>
+
+  <div class="section-head"><h2>Revenue sharing history</h2></div>
+  <p th:if="${#lists.isEmpty(distributions)}" class="lead">Nothing has been shared yet.</p>
+  <section class="panel" th:each="d : ${distributions}">
+    <h3>
+      <span th:text="${#temporals.format(d.createdOn, 'dd MMM yyyy')}">01 Dec 2026</span>
+      <span class="badge b-stock" th:text="${d.methodLabel}">Equal shares</span>
+    </h3>
+    <p class="muted small">
+      Entries from <span th:text="${#temporals.format(d.periodStart, 'dd MMM yyyy')}">01 Nov 2026</span>
+      to <span th:text="${#temporals.format(d.periodEnd, 'dd MMM yyyy')}">30 Nov 2026</span>
+      · shared by <span th:text="${d.createdBy.name}">Karim</span>
+    </p>
+    <p th:if="${not #strings.isEmpty(d.note)}" th:text="${d.note}">note</p>
+    <table class="kv">
+      <tr><th>Income</th><td th:text="${d.incomeLabel}">৳ 0.00</td></tr>
+      <tr><th>Expenses</th><td th:text="${d.expensesLabel}">৳ 0.00</td></tr>
+      <tr><th>Kept in the fund</th><td th:text="${d.reserveLabel} + ' (' + ${d.reservePercent} + '%)'">৳ 0.00</td></tr>
+      <tr><th>Paid out to members</th><td><b th:text="${d.distributedLabel}">৳ 0.00</b></td></tr>
+    </table>
+    <details style="margin-top:14px">
+      <summary>Each member's share</summary>
+      <table class="list">
+        <tr><th>Member</th><th>Contribution</th><th>Share</th><th>Amount</th></tr>
+        <tr th:each="sh : ${d.shares}">
+          <td><span th:text="${sh.member.name}">Karim</span> <span class="badge b-stock" th:if="${sh.member.id == member.id}">You</span></td>
+          <td th:text="${sh.contributionLabel}">৳ 0.00</td>
+          <td th:text="${sh.percentLabel}">0%</td>
+          <td th:text="${sh.amountLabel}">৳ 0.00</td>
+        </tr>
+      </table>
+    </details>
+  </section>
+</main>
+</div>
+
+<div th:replace="~{fragments :: footer}"></div>
+</body>
+</html>

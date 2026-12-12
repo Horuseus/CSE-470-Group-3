@@ -6,6 +6,7 @@ import com.bunon.repository.*;
 import com.bunon.service.CustomOrderDemoData;
 import com.bunon.service.AnalyticsDemoData;
 import com.bunon.service.DeliveryDemoData; 
+import com.bunon.service.LedgerDemoData;
 import com.bunon.service.MaterialDemoData;
 
 import com.bunon.service.PassportService;
@@ -30,6 +31,7 @@ public class DataSeeder implements CommandLineRunner {
     private final PasswordEncoder passwordEncoder;
     private final VerificationDemoData verificationDemo; // NEW
     private final MaterialDemoData materialDemo;
+    private final LedgerDemoData ledgerDemo;
     private final CustomOrderDemoData customOrderDemo;
     private final DeliveryDemoData deliveryDemo; 
     private final AnalyticsDemoData analyticsDemo;        // F19
@@ -41,6 +43,7 @@ public class DataSeeder implements CommandLineRunner {
                       PasswordEncoder passwordEncoder,
                       VerificationDemoData verificationDemo,
                       MaterialDemoData materialDemo,
+                      LedgerDemoData ledgerDemo,
                       CustomOrderDemoData customOrderDemo, DeliveryDemoData deliveryDemo,
                       AnalyticsDemoData analyticsDemo) {
 
@@ -55,6 +58,7 @@ public class DataSeeder implements CommandLineRunner {
         this.passwordEncoder = passwordEncoder;
         this.verificationDemo = verificationDemo; // NEW
         this.materialDemo = materialDemo;
+        this.ledgerDemo = ledgerDemo;
         this.customOrderDemo = customOrderDemo;
         this.deliveryDemo = deliveryDemo;
         this.analyticsDemo = analyticsDemo;
@@ -71,6 +75,7 @@ public class DataSeeder implements CommandLineRunner {
 
         verificationDemo.seed(); // NEW
         materialDemo.seed();
+        ledgerDemo.seed();
         customOrderDemo.seed();
         deliveryDemo.seed();
         analyticsDemo.seed();  

@@ -13,6 +13,10 @@ public final class Fmt {
         return "৳ " + String.format(Locale.ROOT, "%,.2f", amount);
     }
 
+    public static String taka(BigDecimal amount) {
+        return "৳ " + String.format(Locale.ROOT, "%,.2f", amount);
+    }
+
     public static double round2(double value) {
         return BigDecimal.valueOf(value).setScale(2, RoundingMode.HALF_UP).doubleValue();
     }

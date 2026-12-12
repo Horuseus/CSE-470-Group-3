@@ -1,7 +1,9 @@
 package com.bunon.controller;
 
 import com.bunon.model.Design;
+import com.bunon.model.Product;
 import com.bunon.repository.DesignRepository;
+import com.bunon.repository.ProductRepository;
 import com.bunon.service.CurrentWeaverService;
 import com.bunon.service.FileStorageService;
 import com.bunon.service.SimilarDesign;
@@ -10,27 +12,33 @@ import com.bunon.service.SimilarityService.Fingerprint;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.io.IOException;
 import java.time.LocalDateTime;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
-/** F2 - Design & Motif Registry (register a design + check for look-alikes). */
 @Controller
 public class DesignRegistryController {
 
     private final DesignRepository designRepository;
+    private final ProductRepository productRepository;
     private final SimilarityService similarityService;
     private final FileStorageService storage;
     private final CurrentWeaverService currentWeaver;
 
-    public DesignRegistryController(DesignRepository designRepository, SimilarityService similarityService,
-                                    FileStorageService storage, CurrentWeaverService currentWeaver) {
+    public DesignRegistryController(DesignRepository designRepository, ProductRepository productRepository,
+                                    SimilarityService similarityService, FileStorageService storage,
+                                    CurrentWeaverService currentWeaver) {
         this.designRepository = designRepository;
+        this.productRepository = productRepository;
         this.similarityService = similarityService;
         this.storage = storage;
         this.currentWeaver = currentWeaver;
@@ -42,7 +50,12 @@ public class DesignRegistryController {
         return "designs";
     }
 
-    // "Check only": compares the picture with all registered designs but saves nothing.
+    @GetMapping("/health")
+    @ResponseBody
+    public SimilarityService.AiStatus health() {
+        return similarityService.status();
+    }
+
     @PostMapping("/designs/check")
     public String check(@RequestParam MultipartFile image, Model model) {
         try {
@@ -56,7 +69,6 @@ public class DesignRegistryController {
         return "designs";
     }
 
-    // Register: refuse if it looks like a design that is already registered.
     @PostMapping("/designs/register")
     public String register(@RequestParam String title, @RequestParam MultipartFile image, RedirectAttributes ra) {
         try {
@@ -71,7 +83,8 @@ public class DesignRegistryController {
                         + " (measured by the " + top.method() + ").");
             } else {
                 String fileName = storage.save(image);
-                Design design = new Design(title, fileName, fingerprint.hash(), LocalDateTime.now(), currentWeaver.get());
+                Design design = new Design(title, fileName, fingerprint.hash(), fingerprint.embedding(),
+                        fingerprint.model(), LocalDateTime.now(), currentWeaver.get());
                 designRepository.save(design);
 
                 ra.addFlashAttribute("message", "Design registered and date-stamped.");
@@ -82,7 +95,39 @@ public class DesignRegistryController {
         return "redirect:/designs";
     }
 
+    @PostMapping("/designs/{id}/delete")
+    public String delete(@PathVariable Long id, RedirectAttributes ra) {
+        Design design = designRepository.findById(id).orElseThrow();
+        currentWeaver.mustOwn(design.getWeaver());
+
+        List<Product> linkedProducts = productRepository.findByDesignId(id);
+        for (Product product : linkedProducts) {
+            product.setDesign(null);
+            productRepository.save(product);
+        }
+
+        String motifFile = design.getMotifImage();
+        designRepository.delete(design);
+        storage.delete(motifFile);
+
+        if (linkedProducts.isEmpty()) {
+            ra.addFlashAttribute("message", "Design removed.");
+        } else {
+            ra.addFlashAttribute("message", "Design removed and unlinked from "
+                    + linkedProducts.size() + " product(s).");
+        }
+        return "redirect:/designs";
+    }
+
     private void fillPage(Model model) {
-        model.addAttribute("designs", designRepository.findAllByOrderByRegisteredOnDesc());
+        List<Design> designs = designRepository.findAllByOrderByRegisteredOnDesc();
+        Map<Long, Integer> productCounts = new HashMap<>();
+        for (Design design : designs) {
+            productCounts.put(design.getId(), productRepository.findByDesignId(design.getId()).size());
+        }
+        model.addAttribute("designs", designs);
+        model.addAttribute("productCounts", productCounts);
+        model.addAttribute("currentWeaverId", currentWeaver.get().getId());
+        model.addAttribute("aiStatus", similarityService.status());
     }
 }

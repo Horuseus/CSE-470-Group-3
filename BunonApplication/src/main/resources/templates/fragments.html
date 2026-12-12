@@ -65,6 +65,7 @@
         <li><a th:href="@{/weaver/orders}">Orders</a></li>
         <li><a th:href="@{/group-buys}">Group Buying</a></li>
         <li><a th:href="@{/price-tracker}">Price Tracker</a></li>
+        <li><a th:href="@{/ledger}">Revenue Ledger</a></li>
       </th:block>
 
       <th:block sec:authorize="hasRole('ADMIN')">
@@ -126,6 +127,7 @@
       <span class="side-label">Cooperative</span>
       <a th:href="@{/group-buys}" th:classappend="${active == 'groupbuys'} ? 'active'">🤝 Group Buying</a>
       <a th:href="@{/price-tracker}" th:classappend="${active == 'pricetracker'} ? 'active'">📈 Price Tracker</a>
+      <a th:href="@{/ledger}" th:classappend="${active == 'ledger'} ? 'active'">📒 Revenue Ledger</a>
     </th:block>
     <span class="side-label">Account</span>
     <a th:href="@{/verification}" th:classappend="${active == 'verification'} ? 'active'">✅ Verification</a>

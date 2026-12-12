@@ -9,6 +9,7 @@ import com.bunon.repository.*;
 import com.bunon.model.SubOrder;
 import com.bunon.service.CustomOrderService;
 import com.bunon.service.LoomScheduleService;
+import com.bunon.service.LedgerService;
 import com.bunon.service.PriceTrackerService;
 import com.bunon.service.ShipmentService;
 import org.springframework.data.domain.Sort;
@@ -37,6 +38,7 @@ public class DashboardController {
     private final DisputeRepository disputeRepository;                        // NEW (F20)
     private final GroupBuyRequestRepository groupBuyRepository;
     private final PriceTrackerService trackerService;
+    private final LedgerService ledgerService;
     private final SubOrderRepository subOrderRepository;
     private final OrderRepository orderRepository;
     private final CustomRequestRepository customRequestRepository;
@@ -51,6 +53,7 @@ public class DashboardController {
                                DisputeRepository disputeRepository,
                                GroupBuyRequestRepository groupBuyRepository,
                                PriceTrackerService trackerService,
+                               LedgerService ledgerService,
                                SubOrderRepository subOrderRepository,
                                OrderRepository orderRepository,
                                CustomRequestRepository customRequestRepository,
@@ -65,6 +68,7 @@ public class DashboardController {
         this.disputeRepository = disputeRepository;
         this.groupBuyRepository = groupBuyRepository;
         this.trackerService = trackerService;
+        this.ledgerService = ledgerService;
         this.subOrderRepository = subOrderRepository;
         this.orderRepository = orderRepository;
         this.customRequestRepository = customRequestRepository;
@@ -86,6 +90,9 @@ public class DashboardController {
                     GroupBuyRequest.OPEN, LocalDate.now()));
             model.addAttribute("suggestionCount", trackerService.suggestions().size());
             model.addAttribute("priceDropCount", trackerService.drops().size());
+            LedgerService.Summary ledger = ledgerService.summary();
+            model.addAttribute("fundLabel", ledger.fundLabel());
+            model.addAttribute("openLedgerEntries", ledger.openEntries());
             return "dashboard-coop";
         } else if (user.getRole() == Role.CUSTOMER) {
             model.addAttribute("latest", productRepository.findAll(Sort.by(Sort.Direction.DESC, "id")).stream().limit(8).toList());

@@ -51,7 +51,7 @@
       <div class="coop-cards soon">
         <a th:href="@{/group-buys}"><b>🤝 Group buying</b><span th:text="${openGroupBuys} + ' open · ' + ${suggestionCount} + ' suggested'">open</span></a>
         <a th:href="@{/price-tracker}"><b>📈 Price tracker</b><span th:text="${priceDropCount} + ' recent price drops'">drops</span></a>
-        <div><b>📒 Revenue ledger</b><span>A clear record of income and shares.</span><em>Coming with F14</em></div>
+        <a th:href="@{/ledger}"><b>📒 Revenue ledger</b><span th:text="${fundLabel} + ' in the fund · ' + ${openLedgerEntries} + ' open entries'">fund</span></a>
         <div><b>🏦 Micro-loans</b><span>Apply and track repayments.</span><em>Coming with F12</em></div>
       </div>
     </section>

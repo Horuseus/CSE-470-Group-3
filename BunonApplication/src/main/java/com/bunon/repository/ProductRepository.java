@@ -9,4 +9,5 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
     List<Product> findByWeaverId(Long weaverId);
     List<Product> findByWeaverIdAndCategory(Long weaverId, String category);
     List<Product> findByLoomId(Long loomId);
+    List<Product> findByDesignId(Long designId);
 }

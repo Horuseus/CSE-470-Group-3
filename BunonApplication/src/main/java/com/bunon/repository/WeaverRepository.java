@@ -11,4 +11,5 @@ import java.util.*;
 public interface WeaverRepository extends JpaRepository<Weaver, Long> {
     Optional<Weaver> findByUserEmail(String email);
     List<Weaver> findByVerificationStatus(String verificationStatus);
+    List<Weaver> findByUserRoleOrderByNameAsc(Role role);
 }
