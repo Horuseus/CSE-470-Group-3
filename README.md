@@ -22,19 +22,33 @@ cd REPO
 mvn spring-boot:run
 ```
 
+For Intellij Idea, just open through pom.xml and then select 'Open as Project' and then select BunonApplication and hit Run. Then go to http://localhost:8080/
+
 Requires Java 17+, MySQL 8, and Python 3.10+ (for the FastAPI service).
 
 ### AI similarity service (optional)
 
 The design registry works without it, but the AI check needs the FastAPI service running:
 
+For classic-v2 model:
+
 ```bash
 cd ai-service
+python -m venv .venv
+.venv\Scripts\activate
 pip install -r requirements.txt
 uvicorn main:app --port 8000
 ```
 
-See `ai-service/README.md` for details.
+To switch to resnet18-mv1 model for better accuracy:
+
+```bash
+Ctrl+C #to stop the current execution
+pip install torch torchvision
+uvicorn main:app --port 8000
+```
+
+To check which AI model is being used, go to http://localhost:8080/health or http://localhost:8000/health
 
 ## Team (CSE470, Section 02)
 
